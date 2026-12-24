@@ -49,10 +49,10 @@ p{margin:0 0 .9em}
 .step-num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:700;font-size:24px}
 .step-head h2{margin:0}
 .soon{aspect-ratio:16/9;border-radius:14px;background:var(--red-soft);display:grid;place-items:center;text-align:center;padding:16px;margin:0 0 8px;font-size:15px;color:var(--red-dark)}
-.map{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.map div{border:1px solid var(--line);border-radius:14px;padding:8px;font-size:13px;line-height:1.6;background:#fffdfc}
-.map img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px}
-.map b{display:block;font-size:14px;color:var(--red-dark)}
+.map{display:flex;flex-direction:column;gap:10px}
+.map div{display:grid;grid-template-columns:42% 1fr;column-gap:12px;row-gap:2px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:10px;font-size:14px;line-height:1.7;background:#fffdfc}
+.map img{display:block;width:100%;height:auto;border-radius:10px;grid-row:1 / span 2}
+.map b{display:block;font-size:15px;color:var(--red-dark);align-self:end}
 .tips{margin:0;padding-left:1.2em}
 .tips li{margin-bottom:6px}
 footer{text-align:center;font-size:12px;color:var(--sub);margin-top:24px}
