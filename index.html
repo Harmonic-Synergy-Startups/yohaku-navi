@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>繊細さんの「余白づくり」ナビ ― 3つの引き算 ―｜Harmonic Synergy Startups</title>
+<meta name="description" content="繊細さん（HSP）専門。持ち物・支出・時間の「3つの引き算」で、副業の前に、毎日の余白をつくるツールです。登録なし・入力内容はあなたのスマホの中だけに保存されます。">
+<meta property="og:title" content="繊細さんの「余白づくり」ナビ ― 3つの引き算 ―">
+<meta property="og:description" content="持ち物・支出・時間の「3つの引き算」で、副業の前に、毎日の余白をつくるツール。登録なしで使えます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://harmonic-synergy-startups.github.io/yohaku-navi/images/eyecatch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f45151">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="余白づくりナビ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#f45151; --red-dark:#d63c3c; --red-soft:#fde6e6;
+  --teal:#2aa198; --teal-dark:#1f7f78; --teal-soft:#dcf2ef;
+  --bg:#fff7f4; --card:#ffffff; --ink:#3f3533; --sub:#8a7a76; --line:#f3dcd6;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+input,select,textarea,.x,.t,.brand{min-width:0}
+.x,.t{overflow-wrap:anywhere}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.85;font-size:16px;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.brand{font-size:12px;color:var(--sub);letter-spacing:.06em}
+.homebtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;color:var(--sub);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 18px;box-shadow:0 4px 16px rgba(120,60,50,.06);margin-bottom:16px}
+h1{font-size:22px;line-height:1.5;margin:0 0 6px;text-align:center}
+h1 small{display:block;font-size:13px;color:var(--red-dark);font-weight:500}
+h1 small.pos{display:inline-block;font-size:12px;color:#fff;background:var(--teal);border-radius:999px;padding:1px 12px;margin-bottom:6px}
+h2{font-size:19px;line-height:1.5;margin:0 0 10px}
+h3{font-size:16px;margin:18px 0 8px;color:var(--red-dark)}
+p{margin:0 0 .9em}
+.note{font-size:13px;color:var(--sub)}
+.eyecatch{display:block;width:62%;max-width:280px;height:auto;margin:4px auto 14px}
+.center{text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;font-size:16px;padding:13px 18px;background:var(--red);color:#fff;margin:10px 0 0;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.teal{background:var(--teal)}
+.btn.line{background:#fff;color:var(--red-dark);border:1.5px solid var(--red)}
+.btn.ghost{background:transparent;color:var(--sub);font-weight:500;font-size:14px;padding:8px}
+.btn:disabled{opacity:.45}
+.map{list-style:none;margin:0;padding:0}
+.map li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px dashed var(--line);cursor:pointer}
+.map li:last-child{border-bottom:0}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--red-soft);color:var(--red-dark)}
+.dot.ok{background:var(--teal);color:#fff}
+.map .t{flex:1}
+.map .t b{display:block;font-size:15px}
+.map .t span{font-size:12px;color:var(--sub)}
+.here{font-size:11px;background:var(--red);color:#fff;border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.teal.on{background:var(--teal);border-color:var(--teal)}
+textarea,input[type=text],input[type=number],input[type=date],select{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
+.list{list-style:none;margin:6px 0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}
+.list li.sel{border-color:var(--red);background:var(--red-soft)}
+.list li .x{flex:1;cursor:pointer}
+.mini{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer;color:var(--sub)}
+.mini.plus{background:var(--teal);border-color:var(--teal);color:#fff}
+.addrow{display:flex;gap:8px;align-items:center}
+.addrow input{flex:1}
+.addrow input.amt{flex:none;width:110px}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg button.on.f2{background:var(--teal);border-color:var(--teal)}
+.box{background:var(--red-soft);border-radius:14px;padding:12px 14px;margin:10px 0}
+.box.teal{background:var(--teal-soft)}
+.big{font-size:24px;font-weight:700;color:var(--red-dark)}
+.big.teal{color:var(--teal-dark)}
+.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:var(--red-soft);color:var(--red-dark);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff}
+.today li{align-items:flex-start}
+.today .cat{flex:none;font-size:11px;border-radius:6px;padding:1px 6px;background:var(--teal-soft);color:var(--teal-dark);margin-top:3px}
+.check{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--teal);background:#fff;cursor:pointer;color:#fff;font-weight:700}
+.check.on{background:var(--teal)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
+.cal div{aspect-ratio:1;border-radius:8px;background:#f6eeec;font-size:11px;display:grid;place-items:center;color:var(--sub)}
+.cal div.on{background:var(--teal);color:#fff}
+.sched{display:grid;grid-template-columns:30px repeat(3,1fr);gap:4px;margin:8px 0}
+.sched .hd{text-align:center;font-size:13px;font-weight:700;color:var(--red-dark);padding:2px 0}
+.sched .col{position:relative;background:#fbf4f2;border-radius:10px}
+.sched .hr{position:relative}
+.sched .hr span{position:absolute;right:2px;font-size:10px;color:var(--sub);transform:translateY(-50%)}
+.sched .ln{position:absolute;left:0;right:0;border-top:1px dashed #ecdcd7}
+.blk{position:absolute;left:2px;right:2px;border-radius:7px;padding:1px 4px;font-size:11px;line-height:1.3;overflow:hidden;cursor:pointer;border:1.5px solid rgba(0,0,0,.06);background:#fff;color:var(--ink)}
+.blk.sel{outline:2.5px solid var(--red)}
+.blk small{display:block;font-size:9.5px;color:var(--sub)}
+.blk.q1{background:#fde6e6}.blk.q2{background:#dcf2ef}.blk.q3{background:#fdf0d8}.blk.q4{background:#e6e6e6}
+.addcol{display:grid;grid-template-columns:30px repeat(3,1fr);gap:4px}
+.addcol button{font:inherit;font-size:12px;border:1.5px dashed var(--teal);color:var(--teal-dark);background:#fff;border-radius:8px;padding:4px 2px;cursor:pointer}
+.edit{border:1.5px solid var(--red);border-radius:14px;padding:10px 12px;margin:8px 0;background:#fff}
+.edit .row{display:flex;gap:8px}
+.edit .row>div{flex:1}
+.pies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px;text-align:center}
+.pie{width:100%;max-width:120px;aspect-ratio:1;border-radius:50%;margin:4px auto;border:1px solid var(--line)}
+.pies .pl{font-size:11px;line-height:1.5;color:var(--sub);text-align:left;display:inline-block}
+.pies b{font-size:13px;color:var(--red-dark)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);justify-content:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.matrix div{border-radius:12px;padding:8px 10px;font-size:13px;min-height:70px}
+.q1{background:#fde6e6}.q2{background:#dcf2ef}.q3{background:#fdf0d8}.q4{background:#eeeeee}
+.matrix b{display:block;font-size:12px}
+.breath{width:150px;height:150px;margin:18px auto;border-radius:50%;background:radial-gradient(circle,var(--teal-soft),#fff);border:2px solid var(--teal);display:grid;place-items:center;font-size:14px;color:var(--teal-dark);animation:breath 8s ease-in-out infinite}
+@keyframes breath{0%,100%{transform:scale(.8)}50%{transform:scale(1.05)}}
+.timer{font-size:38px;font-weight:700;text-align:center;color:var(--teal-dark);letter-spacing:.05em}
+.prog{display:flex;gap:4px;margin:6px 0 12px}
+.prog span{flex:1;height:8px;border-radius:99px;background:#eee}
+.prog span.on{background:var(--teal)}
+.report{white-space:pre-wrap;font-size:14px;background:#fffaf8;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:.92}
+.lock{opacity:.55}
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:24px}
+footer a{color:var(--sub)}
+@media print{.top,.btn,.tabs,footer{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+<!-- 利用数の計測（GoatCounter：Cookieなし・個人を特定しない） -->
+<script>
+(function () {
+  var tool = location.pathname.split("/")[1] || "top";
+  var from = (new URLSearchParams(location.search).get("from") || "direct").replace(/[^a-z0-9_-]/gi, "");
+  window.goatcounter = { path: function () { return location.pathname + "?from=" + from; } };
+  var EVENTS = [
+    ["#startBtn", "はじめる"],
+    ["[data-gc-done]", "引き算を記録"],
+    ["#reportBtn", "レポートを表示"],
+    ["#copyBtn", "レポートをコピー"],
+    ["#printBtn", "レポートを印刷・保存"],
+    ["a[data-next]", "次の一歩（発掘ナビ）をクリック"]
+  ];
+  document.addEventListener("click", function (e) {
+    for (var i = 0; i < EVENTS.length; i++) {
+      if (e.target.closest && e.target.closest(EVENTS[i][0])) {
+        var name = tool + "｜" + EVENTS[i][1] + "（" + from + "）";
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: name, title: name, event: true });
+        }
+        return;
+      }
+    }
+  }, true);
+})();
+</script>
+<script data-goatcounter="https://hsstartups.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">繊細さん（HSP）専門起業塾 Harmonic Synergy Startups</div>
+  </div>
+  <main id="app"></main>
+  <footer>
+    入力した内容は、このスマホ（ブラウザ）の中だけに保存され、どこにも送信されません。<br>
+    © Harmonic Synergy Startups ／ <a href="#" data-a="reset">記録をすべて消す</a>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+"use strict";
+var KEY = "yohakuNavi.v1";
+var NEXT_URL = "https://harmonic-synergy-startups.github.io/course-theme-navi/start/?from=yohaku";
+
+/* ---------- 初期データ ---------- */
+function defaults() {
+  return {
+    started: false,
+    tori: { q1: [], q2: [], q3: [], t1: "", t2: "", t3: "" },
+    smalls: [
+      "化粧ポーチ（小さな箱）を1つだけ整理する",
+      "デスクの周りの物を、ボックスに一時しまう",
+      "パソコンのデスクトップのアイコンを、フォルダにまとめる",
+      "スマホの通知を、1つオフにする",
+      "使っていないアプリを1つ消す",
+      "読んでいない本・保存した記事を、見えない場所へ移す",
+      "財布の中のレシートやカードを整理する"
+    ],
+    smallSel: -1,
+    smallLog: [],
+    hold: [],
+    rent: { rent: "", pct: "" },
+    dan: {
+      places: [
+        { n: "クローゼット", g: 1 },
+        { n: "トイレ", g: 2 }, { n: "脱衣所", g: 2 }, { n: "浴室", g: 2 }, { n: "玄関", g: 2 },
+        { n: "キッチン", g: 3 }, { n: "本棚", g: 3 }
+      ],
+      round: 1,
+      log: {}
+    },
+    exp: [],
+    review: { id: "", saved: "", how: "" },
+    acts: [],
+    sched: {
+      wd: [["06:30","07:30","起床・朝食・身支度"],["07:30","08:30","通勤"],["08:30","12:00","仕事"],["12:00","13:00","昼休み"],["13:00","18:00","仕事"],["18:00","19:30","残業"],["19:30","20:30","通勤"],["20:30","21:30","夕食・家事"],["21:30","23:00","SNS・動画"],["23:00","23:30","入浴"]],
+      sat: [["08:00","09:00","起床・朝食・身支度"],["09:00","11:00","家事・買い物"],["11:00","12:00","SNS・動画"],["12:00","13:00","昼食"],["13:00","15:00","休息・昼寝"],["15:00","17:00","テレビ"],["18:00","20:00","気の進まない付き合い"],["20:00","22:00","SNS・動画"],["22:00","23:00","入浴"]],
+      sun: [["08:00","09:00","起床・朝食・身支度"],["09:00","10:00","散歩"],["10:00","12:00","家事"],["12:00","13:00","昼食"],["13:00","16:00","テレビ"],["16:00","18:00","家事・買い物"],["18:00","19:00","夕食"],["19:00","21:00","SNS・動画"],["21:00","22:00","入浴"],["22:00","23:00","翌週の仕事の準備"]]
+    },
+    schedSel: null,
+    slot: { from: "", use: "", days: 5, rule: "" },
+    savor: { methods: ["温かい飲み物を1杯、ゆっくり味わう", "窓の外を眺めて、深呼吸する", "スマホを家に置いて、近所を散歩する"], sel: 0, log: [] },
+    today: { date: "", off: [0, 0, 0], done: [false, false, false] },
+    days: {},
+    tab1: "small"
+  };
+}
+var S;
+function load() {
+  var d = defaults();
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var o = JSON.parse(raw); for (var k in o) { d[k] = o[k]; } }
+  } catch (e) {}
+  return d;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+S = load();
+
+/* ---------- 道具 ---------- */
+var app = document.getElementById("app");
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function yen(n) { n = Math.round(Number(n) || 0); return n.toLocaleString("ja-JP"); }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function ymd(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("show"); }, 1800); }
+function go(v) { location.hash = "#/" + v; }
+function view() { return (location.hash.replace(/^#\/?/, "") || "home"); }
+
+/* ---------- 進み具合 ---------- */
+function torisetsuDone() { var t = S.tori; return t.q1.length + t.q2.length + t.q3.length > 0 || (t.t1 + t.t2 + t.t3).trim() !== ""; }
+var STEPS = [
+  { id: "tori", n: "1", name: "わたしのトリセツ", d: "何で消耗し、どこで集中でき、何で回復する？", done: function () { return torisetsuDone(); } },
+  { id: "mono", n: "2", name: "引き算① 持ち物", d: "視界のノイズを、小さく手放す", done: function () { return S.smallLog.length > 0; } },
+  { id: "money", n: "3", name: "引き算② 支出", d: "二階建て家計簿で、心の潤いは守る", done: function () { return !!S.review.id; } },
+  { id: "time", n: "4", name: "引き算③ 働き方・時間", d: "4つのマトリクスで、15分をつくる", done: function () { return !!S.slot.from; } },
+  { id: "savor", n: "5", name: "余白を味わう", d: "すぐに埋めずに、じっくり味わう", done: function () { return S.savor.log.length > 0; } }
+];
+function nextStep() { for (var i = 0; i < STEPS.length; i++) { if (!STEPS[i].done()) return STEPS[i]; } return null; }
+
+/* ---------- 今日の小さな引き算 ---------- */
+var P2 = ["使っていないサブスクがないか、1つ確認する", "今日はコンビニに寄らずに帰る", "買う前に「お金以外に払うもの（時間・置き場所・手入れ）」を考える", "食材は3日分だけ買う", "1階の出費を1つ見つけて、メモする"];
+var P3 = ["スマホを別の部屋に置き、15分早く布団に入る", "気が乗らない予定を1つ見送る", "SNSを開く前に、深呼吸を1回する", "今日は定時で帰る（「予定があるので」でOK）", "なんとなくの動画を、15分だけ早く閉じる"];
+function danNext() {
+  if (!S.smallLog.length) return null;
+  var r = S.dan.round;
+  for (var i = 0; i < S.dan.places.length; i++) { var p = S.dan.places[i]; if (!S.dan.log["r" + r + ":" + p.n]) return p.n; }
+  return null;
+}
+function pools() {
+  var p1 = S.smalls.slice();
+  var dn = danNext();
+  if (dn) p1.push("断捨離：「" + dn + "」の引き出し・棚を1つ分だけ、全部出して見直す");
+  var p2 = P2.slice();
+  S.exp.forEach(function (e) { if (e.floor === 1) p2.push("「" + e.name + "」を見直せないか、5分だけ考える"); });
+  var p3 = P3.slice();
+  S.acts.forEach(function (a) { if (a.q === 3 || a.q === 4) p3.push("「" + a.name + "」を、今日は15分だけ減らす"); });
+  return [p1.length ? p1 : ["身の回りの物を1つ手放す"], p2, p3];
+}
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
+function todayPicks() {
+  var t = ymd();
+  if (S.today.date !== t) { S.today = { date: t, off: [0, 0, 0], done: [false, false, false] }; save(); }
+  var ps = pools();
+  return ps.map(function (p, i) { return p[(hash(t + ":" + i) + S.today.off[i]) % p.length]; });
+}
+function todayCard(full) {
+  var picks = todayPicks();
+  var cats = ["① 持ち物", "② 支出", "③ 時間"];
+  var h = '<div class="card"><h2>🌱 今日の小さな引き算</h2><p class="note">①②③から1つずつ選びました。全部でなくて大丈夫。1つできたら十分です。</p><ul class="list today">';
+  picks.forEach(function (p, i) {
+    h += '<li><span class="cat">' + cats[i] + '</span><span class="x">' + esc(p) + '</span>' +
+      '<button class="mini" title="別のにする" data-a="todayShuffle" data-i="' + i + '">↻</button>' +
+      '<button class="check ' + (S.today.done[i] ? "on" : "") + '" data-gc-done data-a="todayDone" data-i="' + i + '">' + (S.today.done[i] ? "✓" : "") + '</button></li>';
+  });
+  h += '</ul>';
+  if (full) {
+    var days = Object.keys(S.days).length;
+    h += '<h3>できた日</h3><div class="cal">';
+    var d = new Date(); d.setDate(d.getDate() - 27);
+    for (var k = 0; k < 28; k++) { var key = ymd(d); h += '<div class="' + (S.days[key] ? "on" : "") + '">' + d.getDate() + '</div>'; d.setDate(d.getDate() + 1); }
+    h += '</div><p class="note">これまでに引き算ができた日：' + days + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- 画面 ---------- */
+var V = {};
+
+V.home = function () {
+  if (!S.started) {
+    return '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch_nobg.png" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ">' +
+      '<p>副業を「足す」前に、まず毎日の消耗を「引き算」して、余白をつくりませんか。</p>' +
+      '<div class="box"><b>このナビでできること</b><br>・自分のトリセツをつくる<br>・持ち物・支出・時間の「3つの引き算」<br>・生まれた余白を、じっくり味わう</div>' +
+      '<p>全部やらなくて大丈夫です。1日1ステップ、1つできたら十分。どの画面でも「今日はここまで」で休めて、次は続きから始まります。</p>' +
+      '<p class="note">所要時間の目安：各ステップ5〜10分。登録なしで使えます。</p>' +
+      '<button class="btn" id="startBtn" data-a="start">はじめる</button></div>';
+  }
+  var nx = nextStep();
+  var h = '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch_nobg.png" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ"><ul class="map">';
+  STEPS.forEach(function (s) {
+    var ok = s.done();
+    h += '<li data-a="go" data-v="' + s.id + '"><span class="dot ' + (ok ? "ok" : "") + '">' + (ok ? "✓" : s.n) + '</span><span class="t"><b>' + s.name + (nx && nx.id === s.id ? '<span class="here">いまここ</span>' : "") + '</b><span>' + s.d + '</span></span></li>';
+  });
+  h += '<li data-a="go" data-v="report"><span class="dot ' + (nx ? "" : "ok") + '">6</span><span class="t"><b>わたしの余白レポート</b><span>ここまでをまとめて、次の一歩へ</span></span></li></ul>';
+  h += nx ? '<button class="btn" data-a="go" data-v="' + nx.id + '">続きから：' + nx.name + '</button>' : '<button class="btn teal" data-a="go" data-v="report">余白レポートを見る</button>';
+  h += '</div>';
+  h += todayCard(false);
+  h += '<button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button>';
+  return h;
+};
+
+V.today = function () { return todayCard(true) + backBtn(); };
+
+function backBtn() { return '<button class="btn ghost" data-a="home">← ホームに戻る</button>'; }
+function nextBtn(v, label) { return '<button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
+
+/* 1. トリセツ */
+var TQ = [
+  { k: "q1", t: "t1", ph: "人混みの話し声", q: "どんな刺激で、消耗しますか？", ex: ["満員電車の混雑や匂い", "職場のピリピリした空気", "誰かの不機嫌な態度", "SNSのニュースや投稿", "散らかった部屋やデスク", "大きな音や騒がしさ"] },
+  { k: "q2", t: "t2", ph: "朝のベランダ", q: "どんな環境なら、集中できますか？", ex: ["静かなカフェの隅の席", "片付いた自分のデスク", "早朝の静かな部屋", "イヤホンで音楽を聴いているとき", "図書館", "自然の中"] },
+  { k: "q3", t: "t3", ph: "ぬいぐるみを抱えてぼーっとする", q: "あなたにとっての「回復」は？", ex: ["お風呂にゆっくりつかる", "お茶を飲みながら読書", "あてもなく散歩", "たっぷり眠る", "好きな音楽を聴く", "ひとりで静かに過ごす"] }
+];
+V.tori = function () {
+  var h = '<div class="card"><h2>1. わたしのトリセツ</h2><p>引き算の前に、自分を知ることから。当てはまるものを選んでください（いくつでも）。思いつかなければ、空欄のままで大丈夫です。</p>';
+  toriOpts();
+  h += '<p class="note">「＋」で自分の答えを足したり、「−」で消したりできます。</p>';
+  TQ.forEach(function (q, i) {
+    h += '<h3>質問' + (i + 1) + '：' + q.q + '</h3><img src="images/tori_' + q.k + '.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 10px"><ul class="list">';
+    S.tori.opts[q.k].forEach(function (e, j) { var on = S.tori[q.k].indexOf(e) >= 0; h += '<li class="' + (on ? "sel" : "") + '"><span class="x" data-a="toriChip" data-k="' + q.k + '" data-v="' + esc(e) + '">' + (on ? "☑ " : "☐ ") + esc(e) + '</span><button class="mini" data-a="toriDel" data-k="' + q.k + '" data-i="' + j + '">−</button></li>'; });
+    h += '</ul><div class="addrow"><input type="text" id="toriNew_' + q.k + '" placeholder="自由に足す（例：' + esc(q.ph) + '）"><button class="mini plus" data-a="toriAdd" data-k="' + q.k + '">＋</button></div>';
+  });
+  h += '</div>' + toriCard() + nextBtn("mono", "次へ：引き算① 持ち物");
+  return h;
+};
+function toriOpts() {
+  var t = S.tori;
+  if (!t.opts) {
+    t.opts = {};
+    TQ.forEach(function (q) {
+      t.opts[q.k] = q.ex.slice();
+      t[q.k].forEach(function (v) { if (t.opts[q.k].indexOf(v) < 0) t.opts[q.k].push(v); });
+      var fr = (t[q.t] || "").trim();
+      if (fr) { t.opts[q.k].push(fr); t[q.k].push(fr); t[q.t] = ""; }
+    });
+    save();
+  }
+}
+function toriText() {
+  var t = S.tori, f = function (a, s) { var x = a.slice(); if (s.trim()) x.push(s.trim()); return x.length ? x.join("、") : "（まだ）"; };
+  return "・消耗する刺激：" + f(t.q1, t.t1) + "\n・集中できる環境：" + f(t.q2, t.t2) + "\n・わたしの回復：" + f(t.q3, t.t3);
+}
+function toriCard() {
+  if (!torisetsuDone()) return "";
+  return '<div class="card"><h2>📒 わたしのトリセツ</h2><div class="report">' + esc(toriText()) + '</div><p class="note" style="margin-top:8px">①の答えが「減らすもの」、②が「余白を使う場所」、③が「疲れたときの充電法」のヒントになります。</p></div>';
+}
+
+/* 2. 持ち物 */
+V.mono = function () {
+  var unlocked = S.smallLog.length > 0;
+  var tabs = [["small", "小さな引き算"], ["tools", "迷ったときの道具"], ["dan", "断捨離チャレンジ" + (unlocked ? "" : "🔒")]];
+  var h = '<div class="card"><h2>2. 引き算① 持ち物（情報ノイズ）</h2><p class="note">繊細さんは、目に入る物や情報を無意識にすべて処理しています。視界のノイズを減らすと、脳に余白が生まれます。</p><div class="box teal" style="font-size:14px">下の3つのタブを切り替えて進めます。<br>① まずは<b>「小さな引き算」</b>から、1つだけ取り組んでみましょう。<br>② 捨てるか迷ったときは<b>「迷ったときの道具」</b>（保留箱・家賃換算）へ。<br>③ 小さな引き算に慣れてきたら、<b>「断捨離チャレンジ」</b>にも挑戦してみましょう。</div><div class="tabs">';
+  tabs.forEach(function (t) { h += '<button class="' + (S.tab1 === t[0] ? "on" : "") + '" data-a="tab1" data-v="' + t[0] + '">' + t[1] + '</button>'; });
+  h += '</div>';
+  if (S.tab1 === "tools") h += monoTools();
+  else if (S.tab1 === "dan") h += unlocked ? danView() : '<img src="images/mono_dan.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><div class="box">小さな引き算を1つ「できた」にすると、断捨離チャレンジに進めます。まずは、小さな箱1つからで大丈夫です。</div>';
+  else h += monoSmall();
+  h += '</div>' + nextBtn("money", "次へ：引き算② 支出");
+  return h;
+};
+function monoSmall() {
+  var h = '<img src="images/mono_small.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p><b>小さな引き算を1つ選んでください。</b>「＋」で自分の引き算を足したり、「−」で消したりできます。</p><ul class="list">';
+  S.smalls.forEach(function (s, i) {
+    h += '<li class="' + (S.smallSel === i ? "sel" : "") + '"><span class="x" data-a="smallSel" data-i="' + i + '">' + (S.smallSel === i ? "● " : "○ ") + esc(s) + '</span><button class="mini" data-a="smallDel" data-i="' + i + '">−</button></li>';
+  });
+  h += '</ul><div class="addrow"><input type="text" id="smallNew" placeholder="例：洗面台の引き出しを1段だけ"><button class="mini plus" data-a="smallAdd">＋</button></div>';
+  if (S.smallSel >= 0 && S.smalls[S.smallSel]) {
+    h += '<label class="l">やってみて、気分はどうでしたか？（任意）</label><input type="text" id="smallMemo" placeholder="例：視界が少し静かになった">' +
+      '<button class="btn teal" data-gc-done data-a="smallDone">できた！</button>';
+  }
+  if (S.smallLog.length) {
+    h += '<h3>できた引き算</h3><ul class="list">';
+    S.smallLog.slice().reverse().slice(0, 10).forEach(function (l) { h += '<li><span class="x">✓ ' + esc(l.text) + (l.memo ? '<br><span class="note">' + esc(l.memo) + '</span>' : "") + '</span><span class="note">' + esc(l.d.slice(5)) + '</span></li>'; });
+    h += '</ul>';
+  }
+  return h;
+}
+function monoTools() {
+  var r = S.rent, m = (Number(r.rent) || 0) * (Number(r.pct) || 0) / 100;
+  var h = '<img src="images/mono_tools.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><h3>📦 保留箱</h3><p class="note">捨てるか迷う物は、箱にまとめて見えない場所へ。決める日まで開けずに過ごせたら、「なくても困らない物」だった合図です。</p><ul class="list">';
+  S.hold.forEach(function (o, i) {
+    var due = o.date <= ymd();
+    h += '<li><span class="x">' + esc(o.name) + '<br><span class="note">決める日：' + esc(o.date) + (due ? "（決める日が来ました）" : "") + '</span></span><button class="mini" title="カレンダーに入れる" data-a="holdIcs" data-i="' + i + '">📅</button><button class="mini" data-a="holdDel" data-i="' + i + '">−</button></li>';
+  });
+  h += '</ul><div class="addrow"><input type="text" id="holdName" placeholder="例：季節の服の箱"><select id="holdTerm" style="width:auto"><option value="3">3か月後</option><option value="12">1年後</option></select><button class="mini plus" data-a="holdAdd">＋</button></div>';
+  h += '<h3>🏠 家賃換算の魔法</h3><p class="note">物が占めている空間にも、家賃を払っています。</p>' +
+    '<label class="l">家賃（月・円）</label><input type="number" inputmode="numeric" data-f="rent.rent" value="' + esc(r.rent) + '" placeholder="100000">' +
+    '<label class="l">使っていない物が占めている割合（%）</label><input type="number" inputmode="numeric" data-f="rent.pct" value="' + esc(r.pct) + '" placeholder="10">' +
+    '<div class="box">保管料　月 <span class="big" id="rentM">' + yen(m) + '</span> 円 ／ 年 <span class="big" id="rentY">' + yen(m * 12) + '</span> 円</div>' +
+    '<p class="note">手放すことは「損」ではなく、快適な空間を取り戻す投資です。</p>';
+  return h;
+}
+function danView() {
+  var d = S.dan, r = d.round, done = 0;
+  d.places.forEach(function (p) { if (d.log["r" + r + ":" + p.n]) done++; });
+  var h = '<img src="images/mono_dan.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><div class="box teal"><b>断捨離の基本ルール</b><br>① その場所の物を全部出して、一か所に集める<br>② 今使っている物、ときめく物だけを残す<br>③ 残りは、基本的に手放す（迷う物は保留箱へ）<br>無理せず、少しずつ。1日に引き出し1つ分でも進みます。</div>';
+  h += '<p><b>目標：</b>小さな場所から順に<b>最低2周</b>して、持ち物を<b>半分以下</b>に。こだわりの物がある場所は、最後に回します。</p>';
+  h += '<h3>' + r + '周目（' + done + ' / ' + d.places.length + '）</h3><div class="prog">';
+  d.places.forEach(function (p) { h += '<span class="' + (d.log["r" + r + ":" + p.n] ? "on" : "") + '"></span>'; });
+  h += '</div><ul class="list">';
+  var G = { 1: "まずはここから", 2: "小さなスペース", 3: "こだわりの場所" };
+  d.places.forEach(function (p, i) {
+    var k = "r" + r + ":" + p.n, l = d.log[k];
+    h += '<li><button class="check ' + (l ? "on" : "") + '" data-gc-done data-a="danDone" data-i="' + i + '">' + (l ? "✓" : "") + '</button><span class="x">' + esc(p.n) + ' <span class="note">' + (G[p.g] || "") + '</span>' +
+      (l ? '<br><span class="note">残した量：<select data-a="danPct" data-i="' + i + '" style="width:auto;padding:2px 6px;font-size:13px">' + [100, 90, 80, 70, 60, 50, 40, 30].map(function (v) { return '<option value="' + v + '"' + (Number(l.pct) === v ? " selected" : "") + '>' + (v === 100 ? "まだ分からない" : "約" + v + "%") + '</option>'; }).join("") + '</select></span>' : "") +
+      '</span><button class="mini" data-a="danDel" data-i="' + i + '">−</button></li>';
+  });
+  h += '</ul><div class="addrow"><input type="text" id="danNew" placeholder="場所を足す（例：洗面台）"><button class="mini plus" data-a="danAdd">＋</button></div>';
+  if (done === d.places.length && d.places.length) h += '<button class="btn teal" data-a="danRound">' + r + '周目、おつかれさまでした。' + (r + 1) + '周目へ</button>';
+  if (r > 1) h += '<p class="note">' + (r - 1) + '周目まで終わっています。' + (r >= 3 ? "2周を越えました。持ち物が半分以下になったか、眺めてみてください。" : "あと1周で、目標の2周です。") + '</p>';
+  return h;
+}
+
+/* 3. 支出 */
+var EXP_EX = ["家賃", "光熱費", "通信費", "保険料", "食費", "使っていないサブスク", "コンビニ", "義理の付き合い", "お気に入りのお茶", "本や学び", "大切な人との時間"];
+var PAL = ["#f45151", "#2aa198", "#f2c063", "#7d9bd8", "#e88fb4", "#8cc56b", "#b08ad6", "#f59a5b", "#5fc7d9", "#c9a27e", "#9aa0a6"];
+function pieBg(parts, tot) { var acc = 0; return "conic-gradient(" + parts.map(function (p) { var a = acc / tot * 360; acc += p[1]; return p[2] + " " + a + "deg " + (acc / tot * 360) + "deg"; }).join(",") + ")"; }
+function expPies() {
+  var items = S.exp.filter(function (e) { return (Number(e.amt) || 0) > 0; }).map(function (e, i) { return [e.name, Number(e.amt), PAL[i % PAL.length]]; });
+  var tot = items.reduce(function (t, p) { return t + p[1]; }, 0);
+  var h = '<h3>出費の割合</h3>';
+  if (!tot) return h + '<p class="note">金額を入れると、ここに円グラフが表示されます。</p>';
+  items.sort(function (a, b) { return b[1] - a[1]; });
+  var fl = [["1階", floorTotal(1), "#f45151"], ["2階", floorTotal(2), "#2aa198"], ["未分類", floorTotal(0), "#d9d2d0"]].filter(function (p) { return p[1] > 0; });
+  var leg = function (ps) { return ps.map(function (p) { return '<span style="display:block"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + p[2] + ';margin-right:4px"></i>' + esc(p[0]) + ' ' + Math.round(p[1] / tot * 100) + '%</span>'; }).join(""); };
+  h += '<div class="pies" style="grid-template-columns:1fr 1fr">' +
+    '<div><b>項目ごと</b><div class="pie" style="background:' + pieBg(items, tot) + '"></div><span class="pl">' + leg(items) + '</span></div>' +
+    '<div><b>1階と2階</b><div class="pie" style="background:' + pieBg(fl, tot) + '"></div><span class="pl">' + leg(fl) + '</span></div></div>';
+  return h + '<p class="note" style="margin-top:6px">ひと月の出費 合計 ' + yen(tot) + ' 円のうちの割合です。1階の中に、見直せる出費が隠れていないか眺めてみてください。</p>';
+}
+function floorTotal(f) { var t = 0; S.exp.forEach(function (e) { if (e.floor === f) t += Number(e.amt) || 0; }); return t; }
+V.money = function () {
+  var h = '<div class="card"><h2>3. 引き算② 支出（所有コスト）</h2><img src="images/scr_money.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">物を買うとき、私たちはお金だけでなく、選ぶ・しまう・手入れする時間とエネルギーも払っています。ケチケチした節約ではなく、「価値の低い出費を減らし、価値の高い出費を守る」引き算です。</p>';
+  h += '<h3>ステップ1：出費を全部、洗い出す</h3><img src="images/step_m1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">ひと月のだいたいの金額で大丈夫です。例から選ぶか、「＋」で足してください。ステップ2の振り分け項目として追加されます。</p><div class="chips">';
+  EXP_EX.forEach(function (e) { h += '<button class="chip" data-a="expEx" data-v="' + esc(e) + '">＋ ' + esc(e) + '</button>'; });
+  h += '</div><div class="addrow"><input type="text" id="expName" placeholder="出費の名前"><input type="number" inputmode="numeric" class="amt" id="expAmt" step="10" min="0" placeholder="月◯円"><button class="mini plus" data-a="expAdd">＋</button></div>';
+  h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝基礎生活費・固定費（家賃・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間など）</div><ul class="list">';
+  if (!S.exp.length) h += '<li class="note">まだ出費がありません。上で足してください。</li>';
+  S.exp.forEach(function (e, i) {
+    h += '<li><span class="x">' + esc(e.name) + '<br><input type="number" inputmode="numeric" step="10" min="0" data-a="expAmtEdit" data-i="' + i + '" value="' + esc(e.amt) + '" placeholder="月◯円" style="width:120px;padding:3px 8px;font-size:14px"> 円</span>' +
+      '<span class="seg"><button class="' + (e.floor === 1 ? "on" : "") + '" data-a="expFloor" data-i="' + i + '" data-v="1">1階</button><button class="f2 ' + (e.floor === 2 ? "on" : "") + '" data-a="expFloor" data-i="' + i + '" data-v="2">2階</button></span>' +
+      '<button class="mini" data-a="expDel" data-i="' + i + '">−</button></li>';
+  });
+  h += '</ul><p class="note">2階は、削らなくて大丈夫です。心の潤いを守ることが、続けるコツです。</p>';
+  h += expPies();
+  var f1 = S.exp.filter(function (e) { return e.floor === 1; });
+  h += '<h3>ステップ3：1階から、1つだけ見直す</h3><img src="images/step_m3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  if (!f1.length) h += '<p class="note">1階に振り分けた出費が、ここに出てきます。</p>';
+  else {
+    h += '<ul class="list">';
+    f1.forEach(function (e) { h += '<li class="' + (S.review.id === e.id ? "sel" : "") + '"><span class="x" data-a="revSel" data-v="' + e.id + '">' + (S.review.id === e.id ? "● " : "○ ") + esc(e.name) + '（月' + yen(e.amt) + '円）</span></li>'; });
+    h += '</ul>';
+    if (S.review.id) h += '<label class="l">どう見直しますか？（例：解約する・プランを下げる）</label><input type="text" data-f="review.how" value="' + esc(S.review.how) + '"><label class="l">見直して浮く金額（月・円）</label><input type="number" inputmode="numeric" step="10" min="0" data-f="review.saved" value="' + esc(S.review.saved) + '" placeholder="例：1000">';
+  }
+  var base = floorTotal(1), after = Math.max(0, base - (Number(S.review.saved) || 0));
+  h += '<h3>ステップ4：副業の最初の目標が見える</h3><img src="images/step_m4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box teal">あなたの基礎生活費（1階の合計）<br><span class="big teal" id="baseTotal">月 ' + yen(base) + ' 円</span>' +
+    (Number(S.review.saved) > 0 ? '<br>見直し後：<b id="afterTotal">月 ' + yen(after) + ' 円</b>' : "") +
+    '</div><p>副業の収入が、この基礎生活費を安定して越えることが、経済的自立のひとつの目安です。基礎生活費を下げると、ゴールは近づきます。</p><p class="note">金額は考え方の目安で、特定の成果や収入を保証するものではありません。</p></div>';
+  return h + nextBtn("time", "次へ：引き算③ 働き方・時間");
+};
+
+/* 4. 時間 */
+var ACT_EX = ["残業", "SNS・動画", "気の進まない付き合い", "副業の準備", "休息", "通勤", "家事", "突然の電話や頼まれごと", "テレビ", "会議"];
+var QN = { 1: "第1領域：緊急で重要", 2: "第2領域：緊急ではないが重要", 3: "第3領域：緊急だが重要ではない", 4: "第4領域：緊急でも重要でもない" };
+var USE_EX = ["ノートに1行だけ書く", "ボイスメモにアイデアを一言", "本を1ページ読む", "休息そのもの（何もしない）"];
+var DAYS = [["wd", "平日"], ["sat", "土曜"], ["sun", "日曜"]];
+function tm(t) { var p = String(t || "").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+function hm(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + "時間" : "") + (r ? r + "分" : (h ? "" : "0分")); }
+function dur(e) { var d = tm(e[1]) - tm(e[0]); return d > 0 ? d : 0; }
+function weekMin(name) { var t = 0; DAYS.forEach(function (d) { S.sched[d[0]].forEach(function (e) { if (e[2] === name) t += dur(e) * (d[0] === "wd" ? 5 : 1); }); }); return t; }
+function actQOf(name) { for (var i = 0; i < S.acts.length; i++) if (S.acts[i].name === name) return S.acts[i].q; return 0; }
+function syncActs() {
+  var names = {};
+  DAYS.forEach(function (d) { S.sched[d[0]].forEach(function (e) { if (e[2]) names[e[2]] = 1; }); });
+  S.acts = S.acts.filter(function (a) { return !a.auto || names[a.name]; });
+  Object.keys(names).forEach(function (n) {
+    var ex = S.acts.filter(function (a) { return a.name === n; })[0];
+    if (ex) ex.auto = true; else S.acts.push({ id: uid(), name: n, q: 0, auto: true });
+  });
+  if (S.slot.from && !S.acts.some(function (a) { return a.name === S.slot.from && a.q >= 3; })) S.slot.from = "";
+  save();
+}
+var QC = { 1: "#f59a9a", 2: "#4fbcb1", 3: "#f2c063", 4: "#b8b8b8", 0: "#efe7e5" };
+var QL = { 1: "第1", 2: "第2", 3: "第3", 4: "第4", 0: "未分類" };
+function piesView() {
+  var h = '<h3>平日・土曜・日曜の時間の配分</h3><div class="pies">';
+  DAYS.forEach(function (d) {
+    var m = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, tot = 0;
+    S.sched[d[0]].forEach(function (e) { var len = dur(e); m[actQOf(e[2]) || 0] += len; tot += len; });
+    var acc = 0, stops = [];
+    [1, 2, 3, 4, 0].forEach(function (q) { if (!m[q]) return; var a = acc / tot * 360; acc += m[q]; stops.push(QC[q] + " " + a + "deg " + (acc / tot * 360) + "deg"); });
+    var bg = tot ? "conic-gradient(" + stops.join(",") + ")" : "#eee";
+    var lines = [1, 2, 3, 4, 0].filter(function (q) { return m[q]; }).map(function (q) { return QL[q] + " " + Math.round(m[q] / tot * 100) + "%"; }).join("<br>");
+    h += '<div><b>' + d[1] + '</b><div class="pie" style="background:' + bg + '"></div><span class="pl">' + (lines || "予定なし") + '</span></div>';
+  });
+  h += '</div><div class="leg">' + [1, 2, 3, 4, 0].map(function (q) { return '<span><i style="background:' + QC[q] + '"></i>' + QL[q] + '</span>'; }).join("") + '</div>';
+  return h + '<p class="note" style="margin-top:6px">起きてから寝るまでの時間のうち、各領域に使っている割合です。第3・第4が多い日に、15分の余白をつくるヒントがあります。</p>';
+}
+function schedView() {
+  var lo = 24 * 60, hi = 0, PX = 0.6;
+  DAYS.forEach(function (d) { S.sched[d[0]].forEach(function (e) { if (dur(e)) { lo = Math.min(lo, tm(e[0])); hi = Math.max(hi, tm(e[1])); } }); });
+  if (hi <= lo) { lo = 360; hi = 1440; }
+  lo = Math.floor(lo / 60) * 60; hi = Math.ceil(hi / 60) * 60;
+  var H = (hi - lo) * PX;
+  var h = '<div class="sched"><div></div>' + DAYS.map(function (d) { return '<div class="hd">' + d[1] + '</div>'; }).join("");
+  var lines = "";
+  for (var t = lo; t <= hi; t += 60) lines += '<div class="ln" style="top:' + ((t - lo) * PX) + 'px"></div>';
+  h += '<div class="hr" style="height:' + H + 'px">';
+  for (t = lo; t <= hi; t += 60) h += '<span style="top:' + ((t - lo) * PX) + 'px">' + (t / 60) + '</span>';
+  h += '</div>';
+  DAYS.forEach(function (d) {
+    h += '<div class="col" style="height:' + H + 'px">' + lines;
+    S.sched[d[0]].forEach(function (e, i) {
+      var len = dur(e); if (!len) return;
+      var sel = S.schedSel && S.schedSel.d === d[0] && S.schedSel.i === i;
+      var q = actQOf(e[2]);
+      h += '<div class="blk' + (q ? " q" + q : "") + (sel ? " sel" : "") + '" data-a="schedSel" data-d="' + d[0] + '" data-i="' + i + '" style="top:' + ((tm(e[0]) - lo) * PX) + 'px;height:' + Math.max(len * PX - 2, 12) + 'px">' + esc(e[2] || "（未入力）") + (len >= 45 ? '<small>' + esc(e[0]) + '〜' + esc(e[1]) + '</small>' : "") + '</div>';
+    });
+    h += '</div>';
+  });
+  h += '</div><div class="addcol"><div></div>' + DAYS.map(function (d) { return '<button data-a="schedAdd" data-d="' + d[0] + '">＋ 予定</button>'; }).join("") + '</div>';
+  var ss = S.schedSel, e = ss && S.sched[ss.d] && S.sched[ss.d][ss.i];
+  if (e) {
+    var dn = DAYS.filter(function (d) { return d[0] === ss.d; })[0][1];
+    h += '<div class="edit"><b>' + dn + 'の予定を編集</b><div class="row"><div><label class="l">開始</label><input type="time" step="900" data-a="schedF" data-k="0" value="' + esc(e[0]) + '"></div><div><label class="l">終了</label><input type="time" step="900" data-a="schedF" data-k="1" value="' + esc(e[1]) + '"></div></div>' +
+      '<label class="l">何をしている？</label><input type="text" list="actList" data-a="schedF" data-k="2" value="' + esc(e[2]) + '" placeholder="例：通勤"><datalist id="actList">' + ACT_EX.map(function (a) { return '<option value="' + esc(a) + '">'; }).join("") + '</datalist>' +
+      '<div class="row"><div><button class="btn line" data-a="schedDel">この予定を消す</button></div><div><button class="btn teal" data-a="schedClose">閉じる</button></div></div></div>';
+  }
+  return h;
+}
+V.time = function () {
+  var h = '<div class="card"><h2>4. 引き算③ 働き方・時間</h2><img src="images/scr_time.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">時間は取り戻せません。だからこそ「何に使わないか」を決めます。</p>';
+  syncActs();
+  h += '<h3>ステップ1：ふだんの活動を、全部洗い出す</h3><img src="images/step_t1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">平日・土曜・日曜の1日を、起きてから寝るまで並べました。一般的な会社員の例が入っているので、ブロックをタップして、あなたの1日に書き換えてください。「＋」で予定を足せます。時間は、時計マークを押して自由に変更できます。</p>' + schedView();
+  h += '<p class="note" style="margin-top:10px">カレンダー以外の活動も、ここから足せます。</p><div class="chips">';
+  ACT_EX.forEach(function (e) { h += '<button class="chip" data-a="actEx" data-v="' + esc(e) + '">＋ ' + esc(e) + '</button>'; });
+  h += '</div><div class="addrow"><input type="text" id="actName" placeholder="活動を足す"><button class="mini plus" data-a="actAdd">＋</button></div>';
+  h += '<h3>ステップ2：4つの領域に分ける</h3><img src="images/step_t2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="matrix"><div class="q1"><b>第1：緊急で重要</b>例：クレーム対応、締め切り直前の仕事 → 早めに対処</div><div class="q2"><b>第2：緊急ではないが重要</b>例：将来の計画、副業の準備、休息 → 最優先で時間を注ぐ</div><div class="q3"><b>第3：緊急だが重要ではない</b>例：突然の電話、無駄な会議、気の進まない付き合い → 減らす・断る</div><div class="q4"><b>第4：緊急でも重要でもない</b>例：だらだら見るSNS・テレビ → 削ぎ落とす</div></div><ul class="list">';
+  if (!S.acts.length) h += '<li class="note">まだ活動がありません。上で足してください。</li>';
+  else h += '<li class="note" style="border:0;background:none;padding:0 2px">ステップ1の活動が並んでいます。1〜4を選ぶと、カレンダーのブロックも同じ色になります。（ ）は1週間の合計です。</li>';
+  S.acts.forEach(function (a, i) {
+    var wk = weekMin(a.name);
+    h += '<li><span class="x">' + esc(a.name) + (wk ? ' <span class="note">（週' + hm(wk) + '）</span>' : "") + '</span><span class="seg">' + [1, 2, 3, 4].map(function (q) { return '<button class="' + (a.q === q ? "on" + (q === 2 ? " f2" : "") : "") + '" data-a="actQ" data-i="' + i + '" data-v="' + q + '">' + q + '</button>'; }).join("") + '</span>' + (a.auto ? "" : '<button class="mini" data-a="actDel" data-i="' + i + '">−</button>') + '</li>';
+  });
+  h += '</ul>';
+  h += piesView();
+  var c = S.acts.filter(function (a) { return a.q === 3 || a.q === 4; });
+  h += '<h3>ステップ3：第3・第4領域から、15分を1つ選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  if (!c.length) h += '<p class="note">第3・第4領域に分けた活動が、ここに出てきます。</p>';
+  else {
+    h += '<div class="chips">';
+    c.forEach(function (a) { h += '<button class="chip ' + (S.slot.from === a.name ? "on" : "") + '" data-a="slotFrom" data-v="' + esc(a.name) + '">' + esc(a.name) + '</button>'; });
+    h += '</div>';
+  }
+  if (S.slot.from) {
+    if (!S.slot.uses) S.slot.uses = USE_EX.slice();
+    h += '<p>その15分を、第2領域で何に使いますか？「＋」で足したり、「−」で消したりできます。</p><ul class="list">';
+    S.slot.uses.forEach(function (u, i) { var on = S.slot.use === u; h += '<li class="' + (on ? "sel" : "") + '"><span class="x" data-a="slotUse" data-v="' + esc(u) + '">' + (on ? "● " : "○ ") + esc(u) + '</span><button class="mini" data-a="useDel" data-i="' + i + '">−</button></li>'; });
+    h += '</ul><div class="addrow"><input type="text" id="useNew" placeholder="例：講座のアイデアをメモする"><button class="mini plus" data-a="useAdd">＋</button></div><p class="note">疲れている日は、休息そのものも立派な第2領域です。</p>';
+  }
+  h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
+  var days = Number(S.slot.days) || 0, hours = Math.round(15 * days * 52 / 60);
+  h += '<h3>ステップ5：積み上げを見る</h3><img src="images/step_t5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><label class="l">15分を、週に何日？</label><select data-f="slot.days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option' + (days === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>' +
+    '<div class="box teal">1年で約 <span class="big teal">' + hours + '</span> 時間</div><p class="note">講座1本を作る目安は20〜40時間。15分の積み重ねは、思っているより大きな力になります（目安で、成果を保証するものではありません）。</p></div>';
+  return h + nextBtn("savor", "次へ：余白を味わう");
+};
+
+/* 5. 余白を味わう */
+var timer = { left: 0, h: null };
+V.savor = function () {
+  var sv = S.savor;
+  var h = '<div class="card"><h2>5. 余白を味わう</h2><img src="images/scr_savor.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p>生まれた余白は、すぐに作業で埋めなくて大丈夫。まずは、じっくり味わいましょう。「何もしない時間」も、大切な第2領域の活動です。</p>';
+  h += '<h3>味わい方を選ぶ</h3><p class="note">味わい方は人それぞれ。「＋」で足したり、「−」で消したりできます。</p><ul class="list">';
+  sv.methods.forEach(function (m, i) { h += '<li class="' + (sv.sel === i ? "sel" : "") + '"><span class="x" data-a="savSel" data-i="' + i + '">' + (sv.sel === i ? "● " : "○ ") + esc(m) + '</span><button class="mini" data-a="savDel" data-i="' + i + '">−</button></li>'; });
+  h += '</ul><div class="addrow"><input type="text" id="savNew" placeholder="例：好きな音楽を1曲だけ聴く"><button class="mini plus" data-a="savAdd">＋</button></div>';
+  h += '<div class="breath" id="breath">吸って…吐いて…</div><div class="timer" id="timerTxt">' + fmt(timer.left) + '</div><div class="chips" style="justify-content:center">' +
+    [5, 10, 15].map(function (n) { return '<button class="chip teal" data-a="timer" data-v="' + n + '">' + n + '分</button>'; }).join("") + '<button class="chip" data-a="timerStop">止める</button></div>';
+  h += '<label class="l">どんな心地よさでしたか？（任意）</label><input type="text" id="savMemo" placeholder="例：湯気を眺めていたら、肩の力が抜けた"><button class="btn teal" data-gc-done data-a="savDone">味わえた！</button>';
+  if (sv.log.length) {
+    h += '<h3>余白の記録</h3><ul class="list">';
+    sv.log.slice().reverse().slice(0, 10).forEach(function (l) { h += '<li><span class="x">' + esc(l.method) + (l.memo ? '<br><span class="note">' + esc(l.memo) + '</span>' : "") + '</span><span class="note">' + esc(l.d.slice(5)) + '</span></li>'; });
+    h += '</ul>';
+  }
+  return h + '</div>' + nextBtn("report", "次へ：わたしの余白レポート");
+};
+function fmt(s) { s = Math.max(0, s | 0); return ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
+
+/* 6. レポート */
+function reportText() {
+  var L = [];
+  L.push("【わたしの余白レポート】（" + ymd() + "）", "", "■ わたしのトリセツ", toriText(), "");
+  L.push("■ 実行した引き算");
+  L.push("・持ち物：" + (S.smallLog.length ? S.smallLog.map(function (l) { return l.text; }).slice(-3).join("／") + "（計" + S.smallLog.length + "回）" : "（まだ）"));
+  var rv = S.exp.filter(function (e) { return e.id === S.review.id; })[0];
+  L.push("・支出：" + (rv ? rv.name + "を見直す" + (S.review.how ? "（" + S.review.how + "）" : "") : "（まだ）"));
+  L.push("・時間：" + (S.slot.from ? S.slot.from + "から15分 → " + (S.slot.use || "第2領域へ") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
+  var dr = S.dan.round, dc = 0; S.dan.places.forEach(function (p) { if (S.dan.log["r" + dr + ":" + p.n]) dc++; });
+  if (S.smallLog.length) L.push("・断捨離チャレンジ：" + dr + "周目（" + dc + "/" + S.dan.places.length + "か所）");
+  L.push("", "■ 生まれた余白");
+  L.push("・お金：月 " + yen(S.review.saved) + " 円");
+  L.push("・時間：週 " + (S.slot.from ? 15 * (Number(S.slot.days) || 0) : 0) + " 分");
+  L.push("・基礎生活費（1階の合計）：月 " + yen(floorTotal(1)) + " 円");
+  var last = S.savor.log[S.savor.log.length - 1];
+  L.push("", "■ 余白のひとこと", last ? (last.memo || last.method) : "（まだ）");
+  return L.join("\n");
+}
+V.report = function () {
+  return '<div class="card"><h2>6. わたしの余白レポート</h2><img src="images/scr_report.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">ここまでの記録をまとめました。コピーして、AIジャーナリングに貼ることもできます。</p><div class="report" id="reportBox">' + esc(reportText()) + '</div>' +
+    '<button class="btn teal" id="copyBtn" data-a="copy">テキストをコピー</button><button class="btn line" id="printBtn" data-a="print">印刷・PDFで保存</button></div>' +
+    '<div class="card"><h2>🌷 次の一歩</h2><a data-next href="' + NEXT_URL + '" target="_blank" rel="noopener"><img src="images/next_course_theme_navi.jpg" alt="繊細さんの「講座テーマ」発掘ナビ" style="display:block;width:100%;height:auto;border-radius:14px;margin:4px 0 14px"></a><p>余白の心地よさを十分に味わって、「自分の経験を、いつか誰かの役に立てられたら」と感じる日が来たら。</p><p>無料の「講座テーマ」発掘ナビは、AIとの対話を通して、あなたが悩んできたことや乗り越えてきた経験から「講座の種」を一緒に見つけてくれます。今すぐでなくて大丈夫。気が向いたときに。</p>' +
+    '<a class="btn" data-next href="' + NEXT_URL + '" target="_blank" rel="noopener">繊細さんの「講座テーマ」発掘ナビへ</a></div>' + backBtn();
+};
+
+/* ---------- 描画 ---------- */
+function render() {
+  var v = view();
+  if (!V[v]) v = "home";
+  if (v !== "home" && !S.started) { S.started = true; save(); }
+  app.innerHTML = V[v]();
+}
+function rerender() { var y = window.scrollY; render(); window.scrollTo(0, y); }
+window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
+
+/* ---------- 操作 ---------- */
+function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+function markDay() { S.days[ymd()] = true; }
+var A = {
+  home: function () { go("home"); },
+  start: function () { S.started = true; save(); go("tori"); },
+  go: function (el) { go(el.dataset.v); },
+  reset: function () { if (confirm("記録をすべて消します。よろしいですか？")) { try { localStorage.removeItem(KEY); } catch (e) {} S = defaults(); go("home"); render(); } },
+  todayShuffle: function (el) { var i = +el.dataset.i; S.today.off[i]++; S.today.done[i] = false; },
+  todayDone: function (el) { var i = +el.dataset.i; S.today.done[i] = !S.today.done[i]; if (S.today.done[i]) { markDay(); toast("よくできました。それだけで十分です"); } },
+  toriDel: function (el) { var k = el.dataset.k, v = S.tori.opts[k].splice(+el.dataset.i, 1)[0], j = S.tori[k].indexOf(v); if (j >= 0) S.tori[k].splice(j, 1); },
+  toriAdd: function (el) { var k = el.dataset.k, v = val("toriNew_" + k); if (v && S.tori.opts[k].indexOf(v) < 0) { S.tori.opts[k].push(v); S.tori[k].push(v); } },
+  toriChip: function (el) { var a = S.tori[el.dataset.k], v = el.dataset.v, i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); },
+  tab1: function (el) { S.tab1 = el.dataset.v; },
+  smallSel: function (el) { S.smallSel = +el.dataset.i; },
+  smallDel: function (el) { var i = +el.dataset.i; S.smalls.splice(i, 1); if (S.smallSel === i) S.smallSel = -1; else if (S.smallSel > i) S.smallSel--; },
+  smallAdd: function () { var v = val("smallNew"); if (v) { S.smalls.push(v); S.smallSel = S.smalls.length - 1; } },
+  smallDone: function () { var first = !S.smallLog.length; S.smallLog.push({ d: ymd(), text: S.smalls[S.smallSel], memo: val("smallMemo") }); S.smallSel = -1; markDay(); toast(first ? "できました！断捨離チャレンジに進めます" : "よくできました"); },
+  holdAdd: function () { var v = val("holdName"); if (!v) return; var d = new Date(); d.setMonth(d.getMonth() + (+val("holdTerm") || 3)); S.hold.push({ name: v, date: ymd(d) }); },
+  holdDel: function (el) { S.hold.splice(+el.dataset.i, 1); },
+  holdIcs: function (el) {
+    var o = S.hold[+el.dataset.i], d = o.date.replace(/-/g, "");
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//yohaku-navi//JP", "BEGIN:VEVENT", "UID:" + uid() + "@yohaku-navi", "DTSTAMP:" + ymd().replace(/-/g, "") + "T000000Z", "DTSTART;VALUE=DATE:" + d, "SUMMARY:保留箱「" + o.name + "」を手放すか決める日", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    var a = document.createElement("a"); a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); a.download = "hold-box.ics"; document.body.appendChild(a); a.click(); a.remove();
+    return "skip";
+  },
+  danDone: function (el) { var p = S.dan.places[+el.dataset.i], k = "r" + S.dan.round + ":" + p.n; if (S.dan.log[k]) delete S.dan.log[k]; else { S.dan.log[k] = { d: ymd(), pct: 100 }; markDay(); toast("「" + p.n + "」おつかれさまでした"); } },
+  danDel: function (el) { S.dan.places.splice(+el.dataset.i, 1); },
+  danAdd: function () { var v = val("danNew"); if (v) S.dan.places.push({ n: v, g: 0 }); },
+  danRound: function () { S.dan.round++; toast(S.dan.round + "周目へ。少しずつで大丈夫です"); },
+  expEx: function (el) { S.exp.push({ id: uid(), name: el.dataset.v, amt: "", floor: 0 }); },
+  expAdd: function () { var n = val("expName"); if (n) S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); },
+  expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
+  expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1 && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
+  revSel: function (el) { if (S.review.id !== el.dataset.v) S.review = { id: el.dataset.v, saved: "", how: "" }; },
+  actEx: function (el) { S.acts.push({ id: uid(), name: el.dataset.v, q: 0 }); },
+  actAdd: function () { var n = val("actName"); if (n) S.acts.push({ id: uid(), name: n, q: 0 }); },
+  actDel: function (el) { var a = S.acts.splice(+el.dataset.i, 1)[0]; if (a && a.name === S.slot.from) S.slot.from = ""; },
+  schedSel: function (el) { var d = el.dataset.d, i = +el.dataset.i; S.schedSel = (S.schedSel && S.schedSel.d === d && S.schedSel.i === i) ? null : { d: d, i: i }; },
+  schedAdd: function (el) {
+    var d = el.dataset.d, L = S.sched[d], last = 0;
+    L.forEach(function (e) { last = Math.max(last, tm(e[1])); });
+    if (!last) last = 7 * 60;
+    var st = Math.min(last, 23 * 60), en = Math.min(st + 60, 24 * 60 - 1);
+    var f = function (m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); };
+    L.push([f(st), f(en), ""]); S.schedSel = { d: d, i: L.length - 1 };
+  },
+  schedDel: function () { var ss = S.schedSel; if (ss) { S.sched[ss.d].splice(ss.i, 1); S.schedSel = null; } },
+  schedClose: function () { S.schedSel = null; },
+  actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; if (a.q < 3 && a.name === S.slot.from) S.slot.from = ""; },
+  slotFrom: function (el) { S.slot.from = el.dataset.v; },
+  useDel: function (el) { var u = S.slot.uses.splice(+el.dataset.i, 1)[0]; if (u === S.slot.use) S.slot.use = ""; },
+  useAdd: function () { var v = val("useNew"); if (v) { S.slot.uses.push(v); S.slot.use = v; } },
+  slotUse: function (el) { S.slot.use = el.dataset.v; },
+  savSel: function (el) { S.savor.sel = +el.dataset.i; },
+  savDel: function (el) { var i = +el.dataset.i; S.savor.methods.splice(i, 1); if (S.savor.sel >= S.savor.methods.length) S.savor.sel = 0; },
+  savAdd: function () { var v = val("savNew"); if (v) { S.savor.methods.push(v); S.savor.sel = S.savor.methods.length - 1; } },
+  timer: function (el) {
+    clearInterval(timer.h); timer.left = (+el.dataset.v) * 60;
+    var t = document.getElementById("timerTxt"); if (t) t.textContent = fmt(timer.left);
+    timer.h = setInterval(function () {
+      timer.left--; var t2 = document.getElementById("timerTxt"); if (t2) t2.textContent = fmt(timer.left);
+      if (timer.left <= 0) { clearInterval(timer.h); toast("おつかれさまでした。どんな心地よさでしたか？"); }
+    }, 1000);
+    return "skip";
+  },
+  timerStop: function () { clearInterval(timer.h); return "skip"; },
+  savDone: function () { var m = S.savor.methods[S.savor.sel] || "余白を味わう"; S.savor.log.push({ d: ymd(), method: m, memo: val("savMemo") }); clearInterval(timer.h); timer.left = 0; markDay(); toast("余白を味わえましたね"); },
+  copy: function () {
+    var txt = reportText();
+    var ok = function () { toast("コピーしました"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
+    function fallback() { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); }
+    return "skip";
+  },
+  print: function () { window.print(); return "skip"; }
+};
+document.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-a]");
+  if (!el || el.tagName === "SELECT") return;
+  var f = A[el.dataset.a]; if (!f) return;
+  if (el.tagName === "A") e.preventDefault();
+  var r = f(el);
+  if (r === "skip") return;
+  save();
+  if (["home", "go", "start", "reset"].indexOf(el.dataset.a) < 0) rerender();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Enter" || e.isComposing) return;
+  var row = e.target.closest && e.target.closest(".addrow");
+  if (row) { var b = row.querySelector(".plus"); if (b) { e.preventDefault(); b.click(); } }
+});
+document.addEventListener("change", function (e) {
+  var el = e.target;
+  if (el.dataset.f) {
+    var p = el.dataset.f.split("."); S[p[0]][p[1]] = el.value; save();
+    if (/^(rent|review|slot\.days)/.test(el.dataset.f) || el.dataset.f === "slot.days") rerender();
+    if (el.dataset.f.indexOf("tori.") === 0) rerender();
+  } else if (el.dataset.a === "expAmtEdit") { S.exp[+el.dataset.i].amt = el.value; save(); rerender(); }
+  else if (el.dataset.a === "schedF" && S.schedSel) {
+    var ev = S.sched[S.schedSel.d][S.schedSel.i]; ev[+el.dataset.k] = el.value.trim();
+    S.sched[S.schedSel.d].sort(function (a, b) { return tm(a[0]) - tm(b[0]); });
+    S.schedSel.i = S.sched[S.schedSel.d].indexOf(ev); save(); rerender();
+  }
+  else if (el.dataset.a === "danPct") { var pl = S.dan.places[+el.dataset.i]; var l = S.dan.log["r" + S.dan.round + ":" + pl.n]; if (l) { l.pct = +el.value; save(); } }
+});
+
+render();
+})();
+</script>
+</body>
+</html>
