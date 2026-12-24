@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>繊細さんの「余白づくり」ナビ｜はじめにお読みください</title>
+<meta name="description" content="繊細さん（HSP）専門。持ち物・支出・時間の「3つの引き算」で、副業の前に毎日の余白をつくるツールの、全体の流れと使い方のご案内です。">
+<meta property="og:title" content="繊細さんの「余白づくり」ナビ ― 3つの引き算 ―">
+<meta property="og:description" content="持ち物・支出・時間の「3つの引き算」で、副業の前に、毎日の余白をつくるツール。登録なしで使えます。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://harmonic-synergy-startups.github.io/yohaku-navi/images/eyecatch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f45151">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#f45151; --red-dark:#d63c3c; --red-soft:#fde6e6;
+  --teal:#2aa198; --teal-dark:#1f7f78; --teal-soft:#dcf2ef;
+  --bg:#fff7f4; --card:#ffffff; --ink:#3f3533; --sub:#8a7a76; --line:#f3dcd6;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.9;font-size:16px;-webkit-text-size-adjust:100%}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+header.brand{text-align:center;color:var(--sub);font-size:12px;letter-spacing:.06em;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 4px 16px rgba(120,60,50,.06);margin-bottom:16px}
+.center{text-align:center}
+h1{font-size:25px;line-height:1.5;margin:6px 0 6px;text-align:center}
+h2{font-size:20px;line-height:1.5;margin:0 0 12px}
+p{margin:0 0 .9em}
+.note{font-size:13px;color:var(--sub)}
+.pos{display:table;margin:0 auto;font-size:12px;color:#fff;background:var(--teal);border-radius:999px;padding:2px 14px}
+.welcome{display:table;margin:0 auto 8px;background:var(--red-soft);color:var(--red-dark);font-weight:700;font-size:18px;border-radius:999px;padding:4px 20px}
+.subtitle{text-align:center;color:var(--red-dark);font-weight:500;font-size:15px;margin:0 0 14px}
+.eyecatch{display:block;width:62%;max-width:280px;height:auto;margin:4px auto 16px}
+.btn{display:block;width:100%;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;font-size:17px;padding:14px 18px;background:var(--red);color:#fff;margin:12px 0 0;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.teal{background:var(--teal)}
+.box{background:var(--teal-soft);border-radius:14px;padding:12px 16px;margin:10px 0;font-size:15px}
+.flow{list-style:none;padding:0;counter-reset:n;margin:0}
+.flow li{counter-increment:n;display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-weight:500}
+.flow li:last-child{border-bottom:0}
+.flow li::before{content:counter(n);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:700}
+.step-head{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.step-num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:700;font-size:24px}
+.step-head h2{margin:0}
+.soon{aspect-ratio:16/9;border-radius:14px;background:var(--red-soft);display:grid;place-items:center;text-align:center;padding:16px;margin:0 0 8px;font-size:15px;color:var(--red-dark)}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.map div{border:1px solid var(--line);border-radius:14px;padding:8px;font-size:13px;line-height:1.6;background:#fffdfc}
+.map img{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px}
+.map b{display:block;font-size:14px;color:var(--red-dark)}
+.tips{margin:0;padding-left:1.2em}
+.tips li{margin-bottom:6px}
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:24px}
+</style>
+<!-- 利用数の計測（GoatCounter：Cookieなし・個人を特定しない） -->
+<script>
+(function () {
+  var tool = location.pathname.split("/")[1] || "top";
+  var from = (new URLSearchParams(location.search).get("from") || "direct").replace(/[^a-z0-9_-]/gi, "");
+  window.goatcounter = { path: function () { return location.pathname + "?from=" + from; } };
+  var EVENTS = [
+    ["a[data-open-tool]", "startからツールを開く"],
+    ["a[href*='.pdf']", "PDFを開く・ダウンロード"]
+  ];
+  document.addEventListener("click", function (e) {
+    for (var i = 0; i < EVENTS.length; i++) {
+      if (e.target.closest && e.target.closest(EVENTS[i][0])) {
+        var name = tool + "｜" + EVENTS[i][1] + "（" + from + "）";
+        if (window.goatcounter && window.goatcounter.count) {
+          window.goatcounter.count({ path: name, title: name, event: true });
+        }
+        return;
+      }
+    }
+  }, true);
+})();
+</script>
+<script data-goatcounter="https://hsstartups.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">繊細さん（HSP）専門起業塾 Harmonic Synergy Startups</header>
+  <main>
+    <section class="card">
+      <div class="welcome">ようこそ！</div>
+      <span class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</span>
+      <h1>繊細さんの「余白づくり」ナビ</h1>
+      <p class="subtitle">〜持ち物・支出・時間の「3つの引き算」で、副業の前に、毎日の余白をつくる〜</p>
+      <img class="eyecatch" src="../images/eyecatch_nobg.png" alt="モノ・お金・時間の3つのボールをジャグリングするHIRO">
+      <p>本業と生活だけで、毎日クタクタ。それは、あなたが弱いからではなく、エネルギーをほとんど使い切っているからです。</p>
+      <p>このナビは、副業を「足す」前に、毎日の消耗を「引き算」して、心と時間の余白をつくるためのツールです。</p>
+      <div class="box">・登録なし・無料で使えます<br>・入力した内容は、お使いのスマホ（ブラウザ）の中だけに保存され、どこにも送信されません<br>・全部やらなくて大丈夫。1日1ステップ、1つできたら十分です</div>
+    </section>
+
+    <section class="card">
+      <h2 class="center">使い始めるまでの流れ</h2>
+      <ol class="flow">
+        <li>使い方の動画を見る</li>
+        <li>全体の流れを知る</li>
+        <li>ナビを開いて、ホーム画面に追加する</li>
+        <li>PDFガイドを手元に置く</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-num">1</div><h2>使い方の動画を見る</h2></div>
+      <p>このナビでできることと、進め方の流れを、短い動画でご案内します。</p>
+      <div class="soon">🎬 使い方の動画は、ただいま準備中です。<br>公開まで、下の「全体の流れ」をご覧ください。</div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-num">2</div><h2>全体の流れを知る</h2></div>
+      <p>ホーム画面の地図に沿って、上から順に進みます。各ステップ5〜10分が目安です。</p>
+      <div class="map">
+        <div><img src="../images/tori_q1.jpg" alt=""><b>1. わたしのトリセツ</b>何で消耗し、どこで集中でき、何で回復する？ 3つの質問で、引き算の基準をつくります。</div>
+        <div><img src="../images/mono_small.jpg" alt=""><b>2. 引き算① 持ち物</b>小さな箱1つから。慣れたら「断捨離チャレンジ」で、場所ごとに2周します。</div>
+        <div><img src="../images/scr_money.jpg" alt=""><b>3. 引き算② 支出</b>出費を洗い出し、「1階」と「2階」に分けて、1階から1つだけ見直します。</div>
+        <div><img src="../images/scr_time.jpg" alt=""><b>4. 引き算③ 時間</b>平日・土日のデイカレンダーを4つの領域に分け、15分の余白を見つけます。</div>
+        <div><img src="../images/scr_savor.jpg" alt=""><b>5. 余白を味わう</b>生まれた余白は、すぐに埋めずに、呼吸のタイマーでじっくり味わいます。</div>
+        <div><img src="../images/scr_report.jpg" alt=""><b>6. 余白レポート</b>ここまでをまとめて保存。次の一歩へ進めます。</div>
+      </div>
+      <div class="box" style="margin-top:14px">🌱 <b>疲れた日は「今日の小さな引き算」だけ</b><br>ホーム画面に、持ち物・支出・時間から1つずつ、毎日ちがう小さな引き算が出てきます。1つできたら、それで十分です。</div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-num">3</div><h2>ナビを開く</h2></div>
+      <p>下のボタンから、ナビを開いてください。どの画面でも「今日はここまで」で休めて、次に開くと続きから始まります。</p>
+      <a class="btn" id="openTool" data-open-tool href="../">繊細さんの「余白づくり」ナビを開く</a>
+      <h2 style="margin-top:22px;font-size:17px">📱 ホーム画面に追加すると、アプリのように開けます</h2>
+      <ul class="tips">
+        <li><b>iPhone（Safari）</b>：画面下の共有ボタン（□に↑）→「ホーム画面に追加」</li>
+        <li><b>Android（Chrome）</b>：右上の︙ →「ホーム画面に追加」</li>
+      </ul>
+      <p class="note">記録は、使っているスマホとブラウザごとに保存されます。別のスマホやパソコンには引き継がれません。</p>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-num">4</div><h2>PDFガイドを手元に置く</h2></div>
+      <p>各ステップの進め方と、つまずいたときのヒントを、1冊のPDFにまとめます。</p>
+      <div class="soon">📄 PDFガイドは、ただいま準備中です。</div>
+    </section>
+
+    <section class="card">
+      <h2 class="center">進めるときの3つのコツ</h2>
+      <ul class="tips">
+        <li><b>完璧を目指さない</b>：空欄のままでも先へ進めます。1つできたら、それで十分です。</li>
+        <li><b>安心8割・前進2割</b>：疲れている日は、休むことも余白づくりの一部です。</li>
+        <li><b>2階は削らない</b>：心を豊かにする出費や時間は、大切に守ってください。</li>
+      </ul>
+    </section>
+  </main>
+  <footer>© Harmonic Synergy Startups</footer>
+</div>
+<script>
+(function () {
+  var from = (new URLSearchParams(location.search).get("from") || "").replace(/[^a-z0-9_-]/gi, "");
+  if (from) { var a = document.getElementById("openTool"); a.href = "../?from=" + from; }
+})();
+</script>
+</body>
+</html>
