@@ -470,7 +470,7 @@ function danView() {
 }
 
 /* 3. 支出 */
-var EXP_EX = ["家賃", "光熱費", "通信費", "保険料", "食費", "使っていないサブスク", "コンビニ", "義理の付き合い", "お気に入りのお茶", "本や学び", "大切な人との時間"];
+var EXP_EX = ["家賃", "光熱費", "通信費", "保険料", "食費", "使っていないサブスク", "コンビニ", "義理の付き合い", "お気に入りのお茶", "本や学び", "大切な人との時間", "貯金"];
 var PAL = ["#f45151", "#2aa198", "#f2c063", "#7d9bd8", "#e88fb4", "#8cc56b", "#b08ad6", "#f59a5b", "#5fc7d9", "#c9a27e", "#9aa0a6"];
 function pieBg(parts, tot) { var acc = 0; return "conic-gradient(" + parts.map(function (p) { var a = acc / tot * 360; acc += p[1]; return p[2] + " " + a + "deg " + (acc / tot * 360) + "deg"; }).join(",") + ")"; }
 function expPies() {
@@ -510,8 +510,22 @@ V.money = function () {
     h += '</ul>';
     if (S.review.id) h += '<label class="l">どう見直しますか？（例：解約する・プランを下げる）</label><input type="text" data-f="review.how" value="' + esc(S.review.how) + '"><label class="l">見直して浮く金額（月・円）</label><input type="number" inputmode="numeric" step="10" min="0" data-f="review.saved" value="' + esc(S.review.saved) + '" placeholder="例：1000">';
   }
+  var f2 = S.exp.filter(function (e) { return e.floor === 2; });
+  S.up = S.up || { fav: "", to: "" };
+  h += '<h3>ステップ4：2階の、価値あるお金の使い方を見つける</h3><img src="images/step_m5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  h += '<p class="note">2階は、あなたの心を豊かにするお金です。削るのではなく、大切に育てましょう。<b>貯金（使わないお金）も、未来の安心と自由を守る、大切にしたい2階の出費です。</b>まだ入れていなければ、ステップ1の例から「貯金」を足してください。</p>';
+  if (!f2.length) h += '<p class="note">2階に振り分けた出費が、ここに出てきます。</p>';
+  else {
+    h += '<p><b>いちばん大切にしたい2階の出費は？</b></p><div class="chips">';
+    f2.forEach(function (e) { h += '<button class="chip teal ' + (S.up.fav === e.name ? "on" : "") + '" data-a="upFav" data-v="' + esc(e.name) + '">' + esc(e.name) + '</button>'; });
+    h += '</div>';
+    var sv = Number(S.review.saved) || 0;
+    h += '<p><b>' + (sv > 0 ? '1階で浮いた 月' + yen(sv) + '円を' : '1階で浮いたお金を') + '、2階の何に回したいですか？</b></p><div class="chips">';
+    f2.forEach(function (e) { h += '<button class="chip ' + (S.up.to === e.name ? "on" : "") + '" data-a="upTo" data-v="' + esc(e.name) + '">' + esc(e.name) + '</button>'; });
+    h += '</div><input type="text" data-f="up.to" value="' + esc(S.up.to) + '" placeholder="自由に書く（例：週末のお気に入りのお茶）">';
+  }
   var base = floorTotal(1), after = Math.max(0, base - (Number(S.review.saved) || 0));
-  h += '<h3>ステップ4：副業の最初の目標が見える</h3><img src="images/step_m4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box teal">あなたの基礎生活費（1階の合計）<br><span class="big teal" id="baseTotal">月 ' + yen(base) + ' 円</span>' +
+  h += '<h3>ステップ5：副業の最初の目標が見える</h3><img src="images/step_m4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box teal">あなたの基礎生活費（1階の合計）<br><span class="big teal" id="baseTotal">月 ' + yen(base) + ' 円</span>' +
     (Number(S.review.saved) > 0 ? '<br>見直し後：<b id="afterTotal">月 ' + yen(after) + ' 円</b>' : "") +
     '</div><p>副業の収入が、この基礎生活費を安定して越えることが、経済的自立のひとつの目安です。基礎生活費を下げると、ゴールは近づきます。</p><p class="note">金額は考え方の目安で、特定の成果や収入を保証するものではありません。</p></div>';
   return h + nextBtn("time", "次へ：引き算③ 働き方・時間");
@@ -651,6 +665,7 @@ function reportText() {
   L.push("・持ち物：" + (S.smallLog.length ? S.smallLog.map(function (l) { return l.text; }).slice(-3).join("／") + "（計" + S.smallLog.length + "回）" : "（まだ）"));
   var rv = S.exp.filter(function (e) { return e.id === S.review.id; })[0];
   L.push("・支出：" + (rv ? rv.name + "を見直す" + (S.review.how ? "（" + S.review.how + "）" : "") : "（まだ）"));
+  if (S.up && (S.up.fav || S.up.to)) L.push("・2階：大切にしたい出費＝" + (S.up.fav || "（まだ）") + "／浮いたお金の行き先＝" + (S.up.to || "（まだ）"));
   L.push("・時間：" + (S.slot.from ? S.slot.from + "から15分 → " + (S.slot.use || "第2領域へ") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
   var dr = S.dan.round, dc = 0; S.dan.places.forEach(function (p) { if (S.dan.log["r" + dr + ":" + p.n]) dc++; });
   if (S.smallLog.length) L.push("・断捨離チャレンジ：" + dr + "周目（" + dc + "/" + S.dan.places.length + "か所）");
@@ -720,6 +735,8 @@ var A = {
   expAdd: function () { var n = val("expName"); if (n) S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); },
   expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
   expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1 && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
+  upFav: function (el) { S.up = S.up || {}; S.up.fav = el.dataset.v; },
+  upTo: function (el) { S.up = S.up || {}; S.up.to = el.dataset.v; },
   revSel: function (el) { if (S.review.id !== el.dataset.v) S.review = { id: el.dataset.v, saved: "", how: "" }; },
   actEx: function (el) { S.acts.push({ id: uid(), name: el.dataset.v, q: 0 }); },
   actAdd: function () { var n = val("actName"); if (n) S.acts.push({ id: uid(), name: n, q: 0 }); },
