@@ -113,6 +113,13 @@ label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 .pies b{font-size:13px;color:var(--red-dark)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);justify-content:center}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.dsteps{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.dsteps button{display:flex;align-items:center;gap:6px;text-align:left;border:0;background:none;font:inherit;font-size:12.5px;color:var(--sub);padding:2px 0;cursor:pointer}
+.dsteps button i{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--teal);display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.dsteps button.on{color:var(--ink)}
+.dsteps button.on i{background:var(--teal)}
+.donut{position:relative;width:100%;max-width:130px;aspect-ratio:1;border-radius:50%;margin:4px auto}
+.donut span{position:absolute;inset:22%;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--teal-dark)}
 .matrix{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
 .matrix div{border-radius:12px;padding:8px 10px;font-size:13px;min-height:70px}
 .q1{background:#fde6e6}.q2{background:#dcf2ef}.q3{background:#fdf0d8}.q4{background:#eeeeee}
@@ -416,6 +423,30 @@ function monoTools() {
     '<p class="note">手放すことは「損」ではなく、快適な空間を取り戻す投資です。</p>';
   return h;
 }
+var DSTEP = ["全部出して、一か所に集める", "今使っている物・ときめく物だけを残す", "残りは手放す（迷う物は保留箱へ）"];
+function dKey(r, n) { return "r" + r + ":" + n; }
+function dSt(r, n) {
+  S.dan.st = S.dan.st || {};
+  var k = dKey(r, n);
+  if (!S.dan.st[k]) S.dan.st[k] = S.dan.log[k] ? [true, true, true] : [false, false, false];
+  return S.dan.st[k];
+}
+function dCount(r, n) { return dSt(r, n).filter(Boolean).length; }
+function donut(pct, color) { return '<div class="donut" style="background:conic-gradient(' + color + ' 0deg ' + (pct * 3.6) + 'deg,#eee ' + (pct * 3.6) + 'deg 360deg)"><span>' + pct + '%</span></div>'; }
+function danProgress() {
+  var d = S.dan, r = d.round, P = d.places, n = P.length;
+  if (!n) return "";
+  var cur = 0; P.forEach(function (p) { cur += dCount(r, p.n); });
+  var two = 0; [1, 2].forEach(function (rr) { P.forEach(function (p) { two += rr < r ? 3 : (rr === r ? dCount(rr, p.n) : 0); }); });
+  if (r > 2) two = n * 6;
+  var shade = ["#eeeeee", "#bfe6e1", "#7fcfc6", "#2aa198"];
+  var parts = P.map(function (p) { return [p.n, 1, shade[dCount(r, p.n)]]; });
+  var h = '<h3>📊 現在の進捗</h3><div class="pies" style="grid-template-columns:1fr 1fr">';
+  h += '<div><b>場所ごと（' + r + '周目）</b><div class="pie" style="background:' + pieBg(parts, n) + '"></div><span class="pl">' + P.map(function (p) { var c = dCount(r, p.n); return '<span style="display:block"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + shade[c] + ';border:1px solid #ccc;margin-right:4px"></i>' + esc(p.n) + ' ' + c + '/3</span>'; }).join("") + '</span></div>';
+  h += '<div><b>家全体（' + r + '周目）</b>' + donut(Math.round(cur / (n * 3) * 100), "#f45151") + '<span class="pl">' + cur + ' / ' + (n * 3) + ' ステップ</span></div></div>';
+  h += '<div class="pies" style="grid-template-columns:1fr"><div><b>2周全体（目標）</b>' + donut(Math.min(100, Math.round(two / (n * 6) * 100)), "#2aa198") + '<span class="pl">' + Math.min(two, n * 6) + ' / ' + (n * 6) + ' ステップ</span></div></div>';
+  return h + '<p class="note" style="margin-top:4px">場所ごとの円は、色が濃いほど進んでいます（3ステップで完了）。</p>';
+}
 function danView() {
   var d = S.dan, r = d.round, done = 0;
   d.places.forEach(function (p) { if (d.log["r" + r + ":" + p.n]) done++; });
@@ -429,12 +460,13 @@ function danView() {
     var k = "r" + r + ":" + p.n, l = d.log[k];
     h += '<li><button class="check ' + (l ? "on" : "") + '" data-gc-done data-a="danDone" data-i="' + i + '">' + (l ? "✓" : "") + '</button><span class="x">' + esc(p.n) + ' <span class="note">' + (G[p.g] || "") + '</span>' +
       (l ? '<br><span class="note">残した量：<select data-a="danPct" data-i="' + i + '" style="width:auto;padding:2px 6px;font-size:13px">' + [100, 90, 80, 70, 60, 50, 40, 30].map(function (v) { return '<option value="' + v + '"' + (Number(l.pct) === v ? " selected" : "") + '>' + (v === 100 ? "まだ分からない" : "約" + v + "%") + '</option>'; }).join("") + '</select></span>' : "") +
+      '<span class="dsteps">' + dSt(r, p.n).map(function (on, j) { return '<button class="' + (on ? "on" : "") + '" data-a="danStep" data-i="' + i + '" data-j="' + j + '"><i>' + (on ? "✓" : "") + '</i>' + "①②③"[j] + ' ' + DSTEP[j] + '</button>'; }).join("") + '</span>' +
       '</span><button class="mini" data-a="danDel" data-i="' + i + '">−</button></li>';
   });
   h += '</ul><div class="addrow"><input type="text" id="danNew" placeholder="場所を足す（例：洗面台）"><button class="mini plus" data-a="danAdd">＋</button></div>';
   if (done === d.places.length && d.places.length) h += '<button class="btn teal" data-a="danRound">' + r + '周目、おつかれさまでした。' + (r + 1) + '周目へ</button>';
   if (r > 1) h += '<p class="note">' + (r - 1) + '周目まで終わっています。' + (r >= 3 ? "2周を越えました。持ち物が半分以下になったか、眺めてみてください。" : "あと1周で、目標の2周です。") + '</p>';
-  return h;
+  return h + danProgress();
 }
 
 /* 3. 支出 */
@@ -673,7 +705,14 @@ var A = {
     var a = document.createElement("a"); a.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics); a.download = "hold-box.ics"; document.body.appendChild(a); a.click(); a.remove();
     return "skip";
   },
-  danDone: function (el) { var p = S.dan.places[+el.dataset.i], k = "r" + S.dan.round + ":" + p.n; if (S.dan.log[k]) delete S.dan.log[k]; else { S.dan.log[k] = { d: ymd(), pct: 100 }; markDay(); toast("「" + p.n + "」おつかれさまでした"); } },
+  danDone: function (el) { var p = S.dan.places[+el.dataset.i], k = dKey(S.dan.round, p.n), st = dSt(S.dan.round, p.n); if (S.dan.log[k]) { delete S.dan.log[k]; st[0] = st[1] = st[2] = false; } else { S.dan.log[k] = { d: ymd(), pct: 100 }; st[0] = st[1] = st[2] = true; markDay(); toast("「" + p.n + "」おつかれさまでした"); } },
+  danStep: function (el) {
+    var p = S.dan.places[+el.dataset.i], r = S.dan.round, k = dKey(r, p.n), st = dSt(r, p.n), j = +el.dataset.j;
+    st[j] = !st[j];
+    if (st[j]) markDay();
+    if (st[0] && st[1] && st[2]) { if (!S.dan.log[k]) { S.dan.log[k] = { d: ymd(), pct: 100 }; toast("「" + p.n + "」おつかれさまでした"); } }
+    else if (S.dan.log[k]) delete S.dan.log[k];
+  },
   danDel: function (el) { S.dan.places.splice(+el.dataset.i, 1); },
   danAdd: function () { var v = val("danNew"); if (v) S.dan.places.push({ n: v, g: 0 }); },
   danRound: function () { S.dan.round++; toast(S.dan.round + "周目へ。少しずつで大丈夫です"); },
