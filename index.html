@@ -184,6 +184,13 @@ footer a{color:var(--sub)}
 "use strict";
 var KEY = "yohakuNavi.v1";
 var NEXT_URL = "https://harmonic-synergy-startups.github.io/course-theme-navi/start/?from=yohaku";
+// Udemy講座のリソースから開いた人（?from=udemy）には「次の一歩」（外部の案内）を出さない。
+// ホーム画面に追加すると ?from が消えるので、端末に目印を残す
+var FROM_UDEMY = false;
+try {
+  if (new URLSearchParams(location.search).get("from") === "udemy") localStorage.setItem("yohakuNavi.fromUdemy", "1");
+  FROM_UDEMY = localStorage.getItem("yohakuNavi.fromUdemy") === "1";
+} catch (e) { FROM_UDEMY = /[?&]from=udemy(&|$)/.test(location.search); }
 
 /* ---------- 初期データ ---------- */
 function defaults() {
@@ -325,7 +332,7 @@ V.home = function () {
     var ok = s.done();
     h += '<li data-a="go" data-v="' + s.id + '"><span class="dot ' + (ok ? "ok" : "") + '">' + (ok ? "✓" : s.n) + '</span><span class="t"><b>' + s.name + (nx && nx.id === s.id ? '<span class="here">いまここ</span>' : "") + '</b><span>' + s.d + '</span></span></li>';
   });
-  h += '<li data-a="go" data-v="report"><span class="dot ' + (nx ? "" : "ok") + '">6</span><span class="t"><b>わたしの余白レポート</b><span>ここまでをまとめて、次の一歩へ</span></span></li></ul>';
+  h += '<li data-a="go" data-v="report"><span class="dot ' + (nx ? "" : "ok") + '">6</span><span class="t"><b>わたしの余白レポート</b><span>' + (FROM_UDEMY ? 'ここまでの記録を1枚にまとめる' : 'ここまでをまとめて、次の一歩へ') + '</span></span></li></ul>';
   h += nx ? '<button class="btn" data-a="go" data-v="' + nx.id + '">続きから：' + nx.name + '</button>' : '<button class="btn teal" data-a="go" data-v="report">余白レポートを見る</button>';
   h += '</div>';
   h += todayCard(false);
@@ -680,8 +687,8 @@ function reportText() {
 V.report = function () {
   return '<div class="card"><h2>6. わたしの余白レポート</h2><img src="images/scr_report.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">ここまでの記録をまとめました。コピーして、AIジャーナリングに貼ることもできます。</p><div class="report" id="reportBox">' + esc(reportText()) + '</div>' +
     '<button class="btn teal" id="copyBtn" data-a="copy">テキストをコピー</button><button class="btn line" id="printBtn" data-a="print">印刷・PDFで保存</button></div>' +
-    '<div class="card"><h2>🌷 次の一歩</h2><a data-next href="' + NEXT_URL + '" target="_blank" rel="noopener"><img src="images/next_course_theme_navi.jpg" alt="繊細さんの「講座テーマ」発掘ナビ" style="display:block;width:100%;height:auto;border-radius:14px;margin:4px 0 14px"></a><p>余白の心地よさを十分に味わって、「自分の経験を、いつか誰かの役に立てられたら」と感じる日が来たら。</p><p>無料の「講座テーマ」発掘ナビは、AIとの対話を通して、あなたが悩んできたことや乗り越えてきた経験から「講座の種」を一緒に見つけてくれます。今すぐでなくて大丈夫。気が向いたときに。</p>' +
-    '<a class="btn" data-next href="' + NEXT_URL + '" target="_blank" rel="noopener">繊細さんの「講座テーマ」発掘ナビへ</a></div>' + backBtn();
+    (FROM_UDEMY ? '' : '<div class="card"><h2>🌷 次の一歩</h2><a data-next href="' + NEXT_URL + '" target="_blank" rel="noopener"><img src="images/next_course_theme_navi.jpg" alt="繊細さんの「講座テーマ」発掘ナビ" style="display:block;width:100%;height:auto;border-radius:14px;margin:4px 0 14px"></a><p>余白の心地よさを十分に味わって、「自分の経験を、いつか誰かの役に立てられたら」と感じる日が来たら。</p><p>無料の「講座テーマ」発掘ナビは、AIとの対話を通して、あなたが悩んできたことや乗り越えてきた経験から「講座の種」を一緒に見つけてくれます。今すぐでなくて大丈夫。気が向いたときに。</p>' +
+    '<a class="btn" data-next href="' + NEXT_URL + '" target="_blank" rel="noopener">繊細さんの「講座テーマ」発掘ナビへ</a></div>') + backBtn();
 };
 
 /* ---------- 描画 ---------- */
