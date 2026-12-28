@@ -479,11 +479,11 @@ function pieBg(parts, tot) { var acc = 0; return "conic-gradient(" + parts.map(f
 function expPies() {
   var items = S.exp.filter(function (e) { return (Number(e.amt) || 0) > 0; }).map(function (e, i) { return [e.name, Number(e.amt), PAL[i % PAL.length]]; });
   var tot = items.reduce(function (t, p) { return t + p[1]; }, 0);
-  var h = '<h3>出費の割合</h3>';
+  var h = '<h3>出費の金額と割合</h3>';
   if (!tot) return h + '<p class="note">金額を入れると、ここに円グラフが表示されます。</p>';
   items.sort(function (a, b) { return b[1] - a[1]; });
   var fl = [["1階", floorTotal(1), "#f45151"], ["2階", floorTotal(2), "#2aa198"], ["未分類", floorTotal(0), "#d9d2d0"]].filter(function (p) { return p[1] > 0; });
-  var leg = function (ps) { return ps.map(function (p) { return '<span style="display:block"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + p[2] + ';margin-right:4px"></i>' + esc(p[0]) + ' ' + Math.round(p[1] / tot * 100) + '%</span>'; }).join(""); };
+  var leg = function (ps) { return ps.map(function (p) { return '<span style="display:block"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + p[2] + ';margin-right:4px"></i>' + esc(p[0]) + ' ' + yen(p[1]) + '円（' + Math.round(p[1] / tot * 100) + '%）</span>'; }).join(""); };
   h += '<div class="pies" style="grid-template-columns:1fr 1fr">' +
     '<div><b>項目ごと</b><div class="pie" style="background:' + pieBg(items, tot) + '"></div><span class="pl">' + leg(items) + '</span></div>' +
     '<div><b>1階と2階</b><div class="pie" style="background:' + pieBg(fl, tot) + '"></div><span class="pl">' + leg(fl) + '</span></div></div>';
