@@ -244,6 +244,7 @@ function load() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 S = load();
 if (!S.revs) S.revs = {};
+if (!S.tcuts) { S.tcuts = {}; if (S.slot && S.slot.from) S.tcuts[S.slot.from] = { min: "15", use: S.slot.use || "", days: String(S.slot.days || 5) }; }
 if (S.up && S.up.to && !S.up.alloc) { var mt = S.exp.filter(function (e) { return e.floor === 2 && e.name === S.up.to; })[0]; S.up.alloc = {}; if (mt && S.up.amt) S.up.alloc[mt.id] = S.up.amt; }
 if (S.review && S.review.id && !S.revs[S.review.id]) { S.revs[S.review.id] = { how: S.review.how || "", saved: S.review.saved || "" }; S.review = { id: "", saved: "", how: "" }; }
 
@@ -263,7 +264,7 @@ var STEPS = [
   { id: "tori", n: "1", name: "わたしのトリセツ", d: "何で消耗し、どこで集中でき、何で回復する？", done: function () { return torisetsuDone(); } },
   { id: "mono", n: "2", name: "引き算① 持ち物", d: "視界のノイズを、小さく手放す", done: function () { return S.smallLog.length > 0; } },
   { id: "money", n: "3", name: "引き算② 支出", d: "二階建て家計簿で、心の潤いは守る", done: function () { return revList().length > 0; } },
-  { id: "time", n: "4", name: "引き算③ 働き方・時間", d: "4つのマトリクスで、15分をつくる", done: function () { return !!S.slot.from; } },
+  { id: "time", n: "4", name: "引き算③ 働き方・時間", d: "4つのマトリクスで、15分をつくる", done: function () { return tcutList().length > 0; } },
   { id: "savor", n: "5", name: "余白を味わう", d: "すぐに埋めずに、じっくり味わう", done: function () { return S.savor.log.length > 0; } }
 ];
 function nextStep() { for (var i = 0; i < STEPS.length; i++) { if (!STEPS[i].done()) return STEPS[i]; } return null; }
@@ -597,9 +598,34 @@ function syncActs() {
     var ex = S.acts.filter(function (a) { return a.name === n; })[0];
     if (ex) ex.auto = true; else S.acts.push({ id: uid(), name: n, q: 0, auto: true });
   });
-  if (S.slot.from && !S.acts.some(function (a) { return a.name === S.slot.from && a.q >= 3; })) S.slot.from = "";
-  if (S.slot.use && !S.acts.some(function (a) { return a.name === S.slot.use && a.q === 2; })) S.slot.use = "";
   save();
+}
+function tcutList() { return S.acts.filter(function (a) { return (a.q === 3 || a.q === 4) && S.tcuts[a.name]; }); }
+function tcutMin(a) { var t = S.tcuts[a.name]; return Math.min((Number(t.min) || 15) * (Number(t.days) || 0), weekMin(a.name)); }
+function tcutUse(a) { var u = S.tcuts[a.name].use; return S.acts.some(function (x) { return x.name === u && x.q === 2; }) ? u : ""; }
+function tcutTotal() { var t = 0; tcutList().forEach(function (a) { t += tcutMin(a); }); return t; }
+function weekByQ() { var m = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; DAYS.forEach(function (d) { S.sched[d[0]].forEach(function (e) { m[actQOf(e[2]) || 0] += dur(e) * (d[0] === "wd" ? 5 : 1); }); }); return m; }
+function qPie(title, m) {
+  var tot = 0, acc = 0, stops = []; [1, 2, 3, 4, 0].forEach(function (q) { tot += m[q]; });
+  [1, 2, 3, 4, 0].forEach(function (q) { if (!m[q]) return; var a = acc / tot * 360; acc += m[q]; stops.push(QC[q] + " " + a + "deg " + (acc / tot * 360) + "deg"); });
+  var lines = [1, 2, 3, 4, 0].filter(function (q) { return m[q]; }).map(function (q) { return '<span class="pr">' + (q ? '<i style="background:' + QC[q] + '"></i>' : '<i class="nb"></i>') + '<span>' + QL[q] + ' ' + hm(m[q]) + '（' + Math.round(m[q] / tot * 100) + '%）</span></span>'; }).join("");
+  return '<div><b>' + title + '</b><div class="pie" style="background:' + (tot ? "conic-gradient(" + stops.join(",") + ")" : "#eee") + '"></div><span class="pl">' + (lines || "予定なし") + '</span></div>';
+}
+function tshiftView() {
+  var list = tcutList(), cut = tcutTotal();
+  if (!cut) return '<p class="note">ステップ3で見直す活動を選ぶと、ここに、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>';
+  var b = weekByQ(), a = { 0: b[0], 1: b[1], 2: b[2] + cut, 3: b[3], 4: b[4] };
+  list.forEach(function (x) { a[x.q] -= tcutMin(x); });
+  var tot = b[0] + b[1] + b[2] + b[3] + b[4], pc = function (n) { return tot ? Math.round(n / tot * 100) : 0; };
+  var td = 'style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:right"', tl = 'style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:left"';
+  var dif = function (d) { return d === 0 ? "±0" : (d > 0 ? "＋" : "−") + hm(Math.abs(d)); };
+  var row = function (q) { return '<tr><td ' + tl + '><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + QC[q] + ';margin-right:4px"></i>' + QL[q] + '</td><td ' + td + '>' + hm(b[q]) + '<br><span class="note">' + pc(b[q]) + '%</span></td><td ' + td + '><b>' + hm(a[q]) + '</b><br><span class="note">' + pc(a[q]) + '%</span></td><td ' + td + '>' + dif(a[q] - b[q]) + '</td></tr>'; };
+  var h = '<p class="note">' + list.length + 'つの活動を見直して、1週間に ' + hm(cut) + ' を第2領域へ移した場合の変化です（1週間＝平日×5日＋土曜＋日曜）。</p>';
+  h += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0"><tr><th ' + tl + '></th><th ' + td + '>見直し前</th><th ' + td + '>見直し後</th><th ' + td + '>変化</th></tr>' +
+    [1, 2, 3, 4].map(row).join("") + (b[0] ? row(0) : "") + '<tr><td ' + tl + '>合計</td><td ' + td + '>' + hm(tot) + '</td><td ' + td + '><b>' + hm(tot) + '</b></td><td ' + td + '>±0</td></tr></table>';
+  h += '<div class="pies" style="grid-template-columns:1fr 1fr">' + qPie("見直し前", b) + qPie("見直し後", a) + '</div>';
+  h += '<div class="box teal">第2領域の割合が <b>' + pc(b[2]) + '% → ' + pc(a[2]) + '%</b> に増えました。<br>1年で約 <span class="big teal">' + Math.round(cut * 52 / 60) + '</span> 時間が、第2領域に生まれます。<br>慣れてきたら、ステップ3で、見直す活動をもう1つ増やしてみましょう。</div>';
+  return h;
 }
 var QC = { 1: "#f59a9a", 2: "#4fbcb1", 3: "#f2c063", 4: "#b8b8b8", 0: "#efe7e5" };
 var QL = { 1: "第1", 2: "第2", 3: "第3", 4: "第4", 0: "未分類" };
@@ -666,26 +692,29 @@ V.time = function () {
   h += '</ul>';
   h += piesView();
   var c = S.acts.filter(function (a) { return a.q === 3 || a.q === 4; });
-  h += '<h3>ステップ3：第3・第4領域から、減らせそうな15分と、その15分を第2領域の何に使うかを1つ選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p>第3・第4領域から、15分減らせそうな活動を1つ選んでください。</p>';
+  h += '<h3>ステップ3：第3・第4領域から、減らせそうな15分と、その15分を第2領域の何に使うかを選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p>第3・第4領域から、15分減らせそうな活動を、まずは1つ選んでください。慣れてきたら、2つ目、3つ目と、見直す活動を増やせます。</p>';
+  var c2 = S.acts.filter(function (a) { return a.q === 2; });
   if (!c.length) h += '<p class="note">第3・第4領域に分けた活動が、ここに出てきます。</p>';
   else {
-    h += '<div class="chips">';
-    c.forEach(function (a) { h += '<button class="chip ' + (S.slot.from === a.name ? "on" : "") + '" data-a="slotFrom" data-v="' + esc(a.name) + '">' + esc(a.name) + '</button>'; });
-    h += '</div>';
+    h += '<ul class="list">';
+    c.forEach(function (a) {
+      var t = S.tcuts[a.name], wk = weekMin(a.name);
+      h += '<li class="' + (t ? "sel" : "") + '"><span class="x" data-a="tcutSel" data-v="' + esc(a.name) + '">' + (t ? "● " : "○ ") + esc(a.name) + (wk ? ' <span class="note">（週' + hm(wk) + '）</span>' : "") + '</span></li>';
+      if (t) {
+        var u = tcutUse(a);
+        h += '<li style="display:block;border-top:0;margin-top:-6px"><label class="l">減らす時間（1日あたり）</label><select data-tc="' + esc(a.name) + '" data-k="min">' + [15, 30, 45, 60].map(function (n) { return '<option value="' + n + '"' + (Number(t.min) === n ? " selected" : "") + '>' + n + '分</option>'; }).join("") + '</select>' +
+          '<label class="l">その時間を、第2領域の何に使いますか？</label>' + (c2.length ? '<select data-tc="' + esc(a.name) + '" data-k="use"><option value="">（選んでください）</option>' + c2.map(function (x) { return '<option' + (u === x.name ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select>' : '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>') +
+          '<label class="l">週に何日？</label><select data-tc="' + esc(a.name) + '" data-k="days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option' + (Number(t.days) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></li>';
+      }
+    });
+    h += '</ul>';
+    var tc = tcutTotal();
+    if (tc) h += '<div class="box teal">見直しで生まれる時間：週 <b>' + hm(tc) + '</b></div>';
   }
-  var c2 = S.acts.filter(function (a) { return a.q === 2; });
-  h += '<p style="margin-top:12px"><b>その15分を、第2領域の何に使いますか？</b></p>';
-  if (!c2.length) h += '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>';
-  else {
-    h += '<div class="chips">';
-    c2.forEach(function (a) { h += '<button class="chip ' + (S.slot.use === a.name ? "on" : "") + '" data-a="slotUse" data-v="' + esc(a.name) + '">' + esc(a.name) + '</button>'; });
-    h += '</div>';
-  }
-  h += '<p class="note">使いたい活動が見当たらないときは、ステップ1でカレンダーに予定を足して（または書き換えて）、ステップ2で「2」（第2領域）を選ぶと、ここに並びます。疲れている日は、休息そのものも立派な第2領域です。</p>';
+  h += '<p class="note">使いたい活動が見当たらないときは、ステップ1でカレンダーに予定を足して（または書き換えて）、ステップ2で「2」（第2領域）を選ぶと、選べるようになります。疲れている日は、休息そのものも立派な第2領域です。もう一度タップすると、その見直しを外せます。</p>';
   h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
-  var days = Number(S.slot.days) || 0, hours = Math.round(15 * days * 52 / 60);
-  h += '<h3>ステップ5：積み上げを見る</h3><img src="images/step_t5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><label class="l">15分を、週に何日？</label><select data-f="slot.days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option' + (days === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>' +
-    '<div class="box teal">1年で約 <span class="big teal">' + hours + '</span> 時間</div><p class="note">講座1本を作る目安は20〜40時間。15分の積み重ねは、思っているより大きな力になります（目安で、成果を保証するものではありません）。</p></div>';
+  h += '<h3>ステップ5：積み上げを見る</h3><img src="images/step_t5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">' + tshiftView() +
+    '<p class="note">講座1本を作る目安は20〜40時間。15分の積み重ねは、思っているより大きな力になります（目安で、成果を保証するものではありません）。</p></div>';
   return h + nextBtn("savor", "次へ：余白を味わう");
 };
 
@@ -719,12 +748,13 @@ function reportText() {
   L.push("・支出：" + (rl.length ? rl.map(function (e) { var r = S.revs[e.id]; return e.name + "を見直す" + (r.how ? "（" + r.how + "）" : ""); }).join("／") : "（まだ）"));
   var alr = allocList();
   if (S.up && (S.up.fav || alr.length || S.up.to)) L.push("・2階：大切にしたい出費＝" + (S.up.fav || "（まだ）") + "／浮いたお金の行き先＝" + (alr.length ? alr.map(function (x) { return x[0] + " " + yen(x[1]) + "円"; }).join("、") : (S.up.to || "（まだ）")));
-  L.push("・時間：" + (S.slot.from ? S.slot.from + "から15分 → " + (S.slot.use || "第2領域へ") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
+  var tl2 = tcutList();
+  L.push("・時間：" + (tl2.length ? tl2.map(function (a) { var t = S.tcuts[a.name], u = tcutUse(a); return a.name + "を1日" + (Number(t.min) || 15) + "分×週" + (Number(t.days) || 0) + "日減らす → " + (u || "第2領域へ"); }).join("／") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
   var dr = S.dan.round, dc = 0; S.dan.places.forEach(function (p) { if (S.dan.log["r" + dr + ":" + p.n]) dc++; });
   if (S.smallLog.length) L.push("・断捨離チャレンジ：" + dr + "周目（" + dc + "/" + S.dan.places.length + "か所）");
   L.push("", "■ 生まれた余白");
   L.push("・お金：月 " + yen(savedTotal()) + " 円");
-  L.push("・時間：週 " + (S.slot.from ? 15 * (Number(S.slot.days) || 0) : 0) + " 分");
+  L.push("・時間：週 " + hm(tcutTotal()) + "（1年で約" + Math.round(tcutTotal() * 52 / 60) + "時間）");
   L.push("・生活費（1階の合計）：月 " + yen(floorTotal(1)) + " 円");
   L.push("・基礎生活費（1階のうち基礎）：月 " + yen(baseTotal()) + " 円");
   var last = S.savor.log[S.savor.log.length - 1];
@@ -795,7 +825,7 @@ var A = {
   revSel: function (el) { var id = el.dataset.v; if (S.revs[id]) delete S.revs[id]; else S.revs[id] = { how: "", saved: "" }; },
   actEx: function (el) { S.acts.push({ id: uid(), name: el.dataset.v, q: 0 }); },
   actAdd: function () { var n = val("actName"); if (n) S.acts.push({ id: uid(), name: n, q: 0 }); },
-  actDel: function (el) { var a = S.acts.splice(+el.dataset.i, 1)[0]; if (a && a.name === S.slot.from) S.slot.from = ""; if (a && a.name === S.slot.use) S.slot.use = ""; },
+  actDel: function (el) { var a = S.acts.splice(+el.dataset.i, 1)[0]; },
   schedSel: function (el) { var d = el.dataset.d, i = +el.dataset.i; S.schedSel = (S.schedSel && S.schedSel.d === d && S.schedSel.i === i) ? null : { d: d, i: i }; },
   schedAdd: function (el) {
     var d = el.dataset.d, L = S.sched[d], last = 0;
@@ -807,9 +837,8 @@ var A = {
   },
   schedDel: function () { var ss = S.schedSel; if (ss) { S.sched[ss.d].splice(ss.i, 1); S.schedSel = null; } },
   schedClose: function () { S.schedSel = null; },
-  actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; if (a.q < 3 && a.name === S.slot.from) S.slot.from = ""; if (a.q !== 2 && a.name === S.slot.use) S.slot.use = ""; },
-  slotFrom: function (el) { S.slot.from = el.dataset.v; },
-  slotUse: function (el) { S.slot.use = el.dataset.v; },
+  actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; },
+  tcutSel: function (el) { var n = el.dataset.v; if (S.tcuts[n]) delete S.tcuts[n]; else S.tcuts[n] = { min: "15", use: "", days: "5" }; },
   savSel: function (el) { S.savor.sel = +el.dataset.i; },
   savDel: function (el) { var i = +el.dataset.i; S.savor.methods.splice(i, 1); if (S.savor.sel >= S.savor.methods.length) S.savor.sel = 0; },
   savAdd: function () { var v = val("savNew"); if (v) { S.savor.methods.push(v); S.savor.sel = S.savor.methods.length - 1; } },
@@ -851,6 +880,7 @@ document.addEventListener("keydown", function (e) {
 document.addEventListener("change", function (e) {
   var el = e.target;
   if (el.dataset.u) { S.up = S.up || {}; S.up.alloc = S.up.alloc || {}; S.up.alloc[el.dataset.u] = el.value; save(); rerender(); }
+  else if (el.dataset.tc) { var tt = S.tcuts[el.dataset.tc]; if (tt) { tt[el.dataset.k] = el.value; save(); rerender(); } }
   else if (el.dataset.r) { var rr = S.revs[el.dataset.r]; if (rr) { rr[el.dataset.k] = el.value; save(); if (el.dataset.k === "saved") rerender(); } }
   else if (el.dataset.f) {
     var p = el.dataset.f.split("."); S[p[0]][p[1]] = el.value; save();
