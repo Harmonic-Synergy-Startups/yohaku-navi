@@ -109,7 +109,10 @@ label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 .edit .row>div{flex:1}
 .pies{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px;text-align:center}
 .pie{width:100%;max-width:120px;aspect-ratio:1;border-radius:50%;margin:4px auto;border:1px solid var(--line)}
-.pies .pl{font-size:11px;line-height:1.5;color:var(--sub);text-align:left;display:inline-block}
+.pies .pl{font-size:11px;line-height:1.45;color:var(--sub);text-align:left;display:block}
+.pies .pr{display:flex;align-items:flex-start;gap:4px;margin-top:2px}
+.pies .pr i{flex:0 0 10px;height:10px;border-radius:2px;margin-top:3px}
+.pies .pr i.nb{background:none}
 .pies b{font-size:13px;color:var(--red-dark)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);justify-content:center}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
@@ -608,11 +611,11 @@ function piesView() {
     var acc = 0, stops = [];
     [1, 2, 3, 4, 0].forEach(function (q) { if (!m[q]) return; var a = acc / tot * 360; acc += m[q]; stops.push(QC[q] + " " + a + "deg " + (acc / tot * 360) + "deg"); });
     var bg = tot ? "conic-gradient(" + stops.join(",") + ")" : "#eee";
-    var lines = [1, 2, 3, 4, 0].filter(function (q) { return m[q]; }).map(function (q) { return QL[q] + " " + Math.round(m[q] / tot * 100) + "%"; }).join("<br>");
+    var lines = [1, 2, 3, 4, 0].filter(function (q) { return m[q]; }).map(function (q) { return '<span class="pr">' + (q ? '<i style="background:' + QC[q] + '"></i>' : '<i class="nb"></i>') + '<span>' + QL[q] + ' ' + hm(m[q]) + '（' + Math.round(m[q] / tot * 100) + '%）</span></span>'; }).join("");
     h += '<div><b>' + d[1] + '</b><div class="pie" style="background:' + bg + '"></div><span class="pl">' + (lines || "予定なし") + '</span></div>';
   });
-  h += '</div><div class="leg">' + [1, 2, 3, 4, 0].map(function (q) { return '<span><i style="background:' + QC[q] + '"></i>' + QL[q] + '</span>'; }).join("") + '</div>';
-  return h + '<p class="note" style="margin-top:6px">起きてから寝るまでの時間のうち、各領域に使っている割合です。第3・第4が多い日に、15分の余白をつくるヒントがあります。</p>';
+  h += '</div><div class="leg"><span><i style="background:' + QC[0] + '"></i>' + QL[0] + '（領域をまだ選んでいない活動）</span></div>';
+  return h + '<p class="note" style="margin-top:6px">起きてから寝るまでの時間のうち、各領域に使っている時間と割合です。第3・第4が多い日に、15分の余白をつくるヒントがあります。</p>';
 }
 function schedView() {
   var lo = 24 * 60, hi = 0, PX = 0.6;
