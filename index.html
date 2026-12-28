@@ -583,7 +583,6 @@ V.money = function () {
 /* 4. 時間 */
 var ACT_EX = ["残業", "SNS・動画", "気の進まない付き合い", "副業の準備", "休息", "通勤", "家事", "突然の電話や頼まれごと", "テレビ", "会議"];
 var QN = { 1: "第1領域：緊急で重要", 2: "第2領域：緊急ではないが重要", 3: "第3領域：緊急だが重要ではない", 4: "第4領域：緊急でも重要でもない" };
-var USE_EX = ["ノートに1行だけ書く", "ボイスメモにアイデアを一言", "本を1ページ読む", "休息そのもの（何もしない）"];
 var DAYS = [["wd", "平日"], ["sat", "土曜"], ["sun", "日曜"]];
 function tm(t) { var p = String(t || "").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
 function hm(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + "時間" : "") + (r ? r + "分" : (h ? "" : "0分")); }
@@ -599,6 +598,7 @@ function syncActs() {
     if (ex) ex.auto = true; else S.acts.push({ id: uid(), name: n, q: 0, auto: true });
   });
   if (S.slot.from && !S.acts.some(function (a) { return a.name === S.slot.from && a.q >= 3; })) S.slot.from = "";
+  if (S.slot.use && !S.acts.some(function (a) { return a.name === S.slot.use && a.q === 2; })) S.slot.use = "";
   save();
 }
 var QC = { 1: "#f59a9a", 2: "#4fbcb1", 3: "#f2c063", 4: "#b8b8b8", 0: "#efe7e5" };
@@ -666,19 +666,22 @@ V.time = function () {
   h += '</ul>';
   h += piesView();
   var c = S.acts.filter(function (a) { return a.q === 3 || a.q === 4; });
-  h += '<h3>ステップ3：第3・第4領域から、15分を1つ選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  h += '<h3>ステップ3：第3・第4領域から、減らせそうな15分と、その15分を第2領域の何に使うかを1つ選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
   if (!c.length) h += '<p class="note">第3・第4領域に分けた活動が、ここに出てきます。</p>';
   else {
     h += '<div class="chips">';
     c.forEach(function (a) { h += '<button class="chip ' + (S.slot.from === a.name ? "on" : "") + '" data-a="slotFrom" data-v="' + esc(a.name) + '">' + esc(a.name) + '</button>'; });
     h += '</div>';
   }
-  if (S.slot.from) {
-    if (!S.slot.uses) S.slot.uses = USE_EX.slice();
-    h += '<p>その15分を、第2領域で何に使いますか？「＋」で足したり、「−」で消したりできます。</p><ul class="list">';
-    S.slot.uses.forEach(function (u, i) { var on = S.slot.use === u; h += '<li class="' + (on ? "sel" : "") + '"><span class="x" data-a="slotUse" data-v="' + esc(u) + '">' + (on ? "● " : "○ ") + esc(u) + '</span><button class="mini" data-a="useDel" data-i="' + i + '">−</button></li>'; });
-    h += '</ul><div class="addrow"><input type="text" id="useNew" placeholder="例：講座のアイデアをメモする"><button class="mini plus" data-a="useAdd">＋</button></div><p class="note">疲れている日は、休息そのものも立派な第2領域です。</p>';
+  var c2 = S.acts.filter(function (a) { return a.q === 2; });
+  h += '<p style="margin-top:12px"><b>その15分を、第2領域の何に使いますか？</b></p>';
+  if (!c2.length) h += '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>';
+  else {
+    h += '<div class="chips">';
+    c2.forEach(function (a) { h += '<button class="chip ' + (S.slot.use === a.name ? "on" : "") + '" data-a="slotUse" data-v="' + esc(a.name) + '">' + esc(a.name) + '</button>'; });
+    h += '</div>';
   }
+  h += '<p class="note">使いたい活動が見当たらないときは、ステップ1でカレンダーに予定を足して（または書き換えて）、ステップ2で「2」（第2領域）を選ぶと、ここに並びます。疲れている日は、休息そのものも立派な第2領域です。</p>';
   h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
   var days = Number(S.slot.days) || 0, hours = Math.round(15 * days * 52 / 60);
   h += '<h3>ステップ5：積み上げを見る</h3><img src="images/step_t5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><label class="l">15分を、週に何日？</label><select data-f="slot.days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option' + (days === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>' +
@@ -792,7 +795,7 @@ var A = {
   revSel: function (el) { var id = el.dataset.v; if (S.revs[id]) delete S.revs[id]; else S.revs[id] = { how: "", saved: "" }; },
   actEx: function (el) { S.acts.push({ id: uid(), name: el.dataset.v, q: 0 }); },
   actAdd: function () { var n = val("actName"); if (n) S.acts.push({ id: uid(), name: n, q: 0 }); },
-  actDel: function (el) { var a = S.acts.splice(+el.dataset.i, 1)[0]; if (a && a.name === S.slot.from) S.slot.from = ""; },
+  actDel: function (el) { var a = S.acts.splice(+el.dataset.i, 1)[0]; if (a && a.name === S.slot.from) S.slot.from = ""; if (a && a.name === S.slot.use) S.slot.use = ""; },
   schedSel: function (el) { var d = el.dataset.d, i = +el.dataset.i; S.schedSel = (S.schedSel && S.schedSel.d === d && S.schedSel.i === i) ? null : { d: d, i: i }; },
   schedAdd: function (el) {
     var d = el.dataset.d, L = S.sched[d], last = 0;
@@ -804,10 +807,8 @@ var A = {
   },
   schedDel: function () { var ss = S.schedSel; if (ss) { S.sched[ss.d].splice(ss.i, 1); S.schedSel = null; } },
   schedClose: function () { S.schedSel = null; },
-  actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; if (a.q < 3 && a.name === S.slot.from) S.slot.from = ""; },
+  actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; if (a.q < 3 && a.name === S.slot.from) S.slot.from = ""; if (a.q !== 2 && a.name === S.slot.use) S.slot.use = ""; },
   slotFrom: function (el) { S.slot.from = el.dataset.v; },
-  useDel: function (el) { var u = S.slot.uses.splice(+el.dataset.i, 1)[0]; if (u === S.slot.use) S.slot.use = ""; },
-  useAdd: function () { var v = val("useNew"); if (v) { S.slot.uses.push(v); S.slot.use = v; } },
   slotUse: function (el) { S.slot.use = el.dataset.v; },
   savSel: function (el) { S.savor.sel = +el.dataset.i; },
   savDel: function (el) { var i = +el.dataset.i; S.savor.methods.splice(i, 1); if (S.savor.sel >= S.savor.methods.length) S.savor.sel = 0; },
