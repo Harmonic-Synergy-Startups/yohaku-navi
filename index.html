@@ -600,6 +600,13 @@ function syncActs() {
   });
   save();
 }
+function actDayMins(name) { var r = []; DAYS.forEach(function (d) { var t = 0; S.sched[d[0]].forEach(function (e) { if (e[2] === name) t += dur(e); }); if (t) for (var k = 0; k < (d[0] === "wd" ? 5 : 1); k++) r.push(t); }); return r; }
+function actInfo(name) {
+  var r = actDayMins(name); if (!r.length) return "";
+  var wk = 0; r.forEach(function (x) { wk += x; });
+  var same = r.every(function (x) { return x === r[0]; }), onlyWd = r.length === 5 && DAYS.every(function (d) { return d[0] === "wd" || !S.sched[d[0]].some(function (e) { return e[2] === name; }); });
+  return "週" + hm(wk) + "・" + (onlyWd ? "平日のみ" : "週" + r.length + "日") + "・" + (same ? "1日" : "1日平均") + hm(Math.round(wk / r.length));
+}
 function tcutList() { return S.acts.filter(function (a) { return (a.q === 3 || a.q === 4) && S.tcuts[a.name]; }); }
 function tcutMin(a) { var t = S.tcuts[a.name]; return Math.min((Number(t.min) || 15) * (Number(t.days) || 0), weekMin(a.name)); }
 function tcutUse(a) { var u = S.tcuts[a.name].use; return S.acts.some(function (x) { return x.name === u && x.q === 2; }) ? u : ""; }
@@ -698,13 +705,15 @@ V.time = function () {
   else {
     h += '<ul class="list">';
     c.forEach(function (a) {
-      var t = S.tcuts[a.name], wk = weekMin(a.name);
-      h += '<li class="' + (t ? "sel" : "") + '"><span class="x" data-a="tcutSel" data-v="' + esc(a.name) + '">' + (t ? "● " : "○ ") + esc(a.name) + (wk ? ' <span class="note">（週' + hm(wk) + '）</span>' : "") + '</span></li>';
+      var t = S.tcuts[a.name], wk = weekMin(a.name), inf = actInfo(a.name), nd = actDayMins(a.name).length || 7;
+      if (t && Number(t.days) > nd) t.days = String(nd);
+      h += '<li class="' + (t ? "sel" : "") + '"><span class="x" data-a="tcutSel" data-v="' + esc(a.name) + '">' + (t ? "● " : "○ ") + esc(a.name) + (inf ? ' <span class="note">（' + inf + '）</span>' : "") + '</span></li>';
       if (t) {
         var u = tcutUse(a);
-        h += '<li style="display:block;border-top:0;margin-top:-6px"><label class="l">減らす時間（1日あたり）</label><select data-tc="' + esc(a.name) + '" data-k="min">' + [15, 30, 45, 60].map(function (n) { return '<option value="' + n + '"' + (Number(t.min) === n ? " selected" : "") + '>' + n + '分</option>'; }).join("") + '</select>' +
+        h += '<li style="display:block;border-top:0;margin-top:-6px"><label class="l">減らす時間（1日あたり）</label><select data-tc="' + esc(a.name) + '" data-k="min">' + [15, 30, 45, 60, 75, 90, 105, 120].map(function (n) { return '<option value="' + n + '"' + (Number(t.min) === n ? " selected" : "") + '>' + hm(n) + '</option>'; }).join("") + '</select>' +
           '<label class="l">その時間を、第2領域の何に使いますか？</label>' + (c2.length ? '<select data-tc="' + esc(a.name) + '" data-k="use"><option value="">（選んでください）</option>' + c2.map(function (x) { return '<option' + (u === x.name ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select>' : '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>') +
-          '<label class="l">週に何日？</label><select data-tc="' + esc(a.name) + '" data-k="days">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<option' + (Number(t.days) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select></li>';
+          '<label class="l">週に何日？' + (nd < 7 ? '（この活動がある' + nd + '日まで）' : '') + '</label><select data-tc="' + esc(a.name) + '" data-k="days">' + [1, 2, 3, 4, 5, 6, 7].filter(function (n) { return n <= nd; }).map(function (n) { return '<option' + (Number(t.days) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>' +
+          (wk && (Number(t.min) || 15) * (Number(t.days) || 0) > wk ? '<p class="note" style="color:var(--red-dark)">この活動は週' + hm(wk) + 'までしか減らせないため、' + hm(wk) + 'で計算しています。</p>' : '') + '</li>';
       }
     });
     h += '</ul>';
