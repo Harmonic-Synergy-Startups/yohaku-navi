@@ -93,6 +93,12 @@ label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 .cal div{aspect-ratio:1;border-radius:8px;background:#f6eeec;font-size:11px;display:grid;place-items:center;color:var(--sub)}
 .cal div.on{background:var(--teal);color:#fff}
 .cal div.sv{background:#f0a35e;color:#fff}
+.cal div.wk{aspect-ratio:auto;background:none;font-weight:700;padding:2px 0}
+.cal div.blank{background:none}
+.cal div.td{outline:2px solid var(--red);outline-offset:-2px}
+.calhead{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0}
+.calhead b{font-size:16px}
+.calhead .mini:disabled{opacity:.3}
 .cal div.on.sv{background:linear-gradient(135deg,var(--teal) 50%,#f0a35e 50%)}
 .calkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0}
 .calkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
@@ -258,6 +264,7 @@ var app = document.getElementById("app");
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function yen(n) { n = Math.round(Number(n) || 0); return n.toLocaleString("ja-JP"); }
 function uid() { return Math.random().toString(36).slice(2, 9); }
+var calOff = 0;
 function ymd(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove("show"); }, 1800); }
 function go(v) { location.hash = "#/" + v; }
@@ -313,10 +320,18 @@ function todayCard(full) {
   if (full) {
     var days = Object.keys(S.days).length, svd = {};
     S.savor.log.forEach(function (x) { svd[x.d] = true; });
-    h += '<h3>できた日</h3><div class="calkey"><span><i style="background:var(--teal)"></i>余白づくりを進めた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
-    var d = new Date(); d.setDate(d.getDate() - 27);
-    for (var k = 0; k < 28; k++) { var key = ymd(d); h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv" : "")).trim() + '">' + d.getDate() + '</div>'; d.setDate(d.getDate() + 1); }
-    h += '</div><p class="note">これまでに余白づくりを進めた日：' + days + '日／余白を味わえた日：' + Object.keys(svd).length + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
+    var now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth() + calOff, 1), y = m0.getFullYear(), mo = m0.getMonth();
+    var last = new Date(y, mo + 1, 0).getDate(), pre = ymd(m0).slice(0, 8), mOn = 0, mSv = 0, tdy = ymd();
+    h += '<h3>できた日</h3><div class="calhead"><button class="mini" data-a="calMove" data-v="-1" title="前の月">‹</button><b>' + y + '年' + (mo + 1) + '月</b><button class="mini" data-a="calMove" data-v="1" title="次の月"' + (calOff >= 0 ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="calkey"><span><i style="background:var(--teal)"></i>余白づくりを進めた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
+    ["日", "月", "火", "水", "木", "金", "土"].forEach(function (w) { h += '<div class="wk">' + w + '</div>'; });
+    for (var k = 0; k < m0.getDay(); k++) h += '<div class="blank"></div>';
+    for (var dd = 1; dd <= last; dd++) {
+      var key = pre + ("0" + dd).slice(-2);
+      if (S.days[key]) mOn++; if (svd[key]) mSv++;
+      h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv " : "") + (key === tdy ? "td" : "")).trim() + '">' + dd + '</div>';
+    }
+    h += '</div><p class="note">' + (mo + 1) + '月：余白づくりを進めた日 ' + mOn + '日／余白を味わえた日 ' + mSv + '日<br>これまでの合計：余白づくりを進めた日 ' + days + '日／余白を味わえた日 ' + Object.keys(svd).length + '日<br>空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
   }
   return h + '</div>';
 }
@@ -806,7 +821,7 @@ function markDay() { S.days[ymd()] = true; }
 var A = {
   home: function () { go("home"); },
   start: function () { S.started = true; save(); go("tori"); },
-  go: function (el) { go(el.dataset.v); },
+  go: function (el) { if (el.dataset.v === "today") calOff = 0; go(el.dataset.v); },
   reset: function () { if (confirm("記録をすべて消します。よろしいですか？")) { try { localStorage.removeItem(KEY); } catch (e) {} S = defaults(); go("home"); render(); } },
   todayShuffle: function (el) { var i = +el.dataset.i; S.today.off[i]++; S.today.done[i] = false; },
   todayDone: function (el) { var i = +el.dataset.i; S.today.done[i] = !S.today.done[i]; if (S.today.done[i]) { markDay(); toast("よくできました。それだけで十分です"); } },
@@ -862,6 +877,7 @@ var A = {
   actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; },
   tcutSel: function (el) { var n = el.dataset.v; if (S.tcuts[n]) delete S.tcuts[n]; else S.tcuts[n] = { min: "15", use: "", days: "5", mode: "c" }; },
   tcutMode: function (el) { var t = S.tcuts[el.dataset.v]; if (t) t.mode = el.dataset.m; },
+  calMove: function (el) { calOff = Math.min(0, calOff + (+el.dataset.v)); },
   savSel: function (el) { S.savor.sel = +el.dataset.i; },
   savDel: function (el) { var i = +el.dataset.i; S.savor.methods.splice(i, 1); if (S.savor.sel >= S.savor.methods.length) S.savor.sel = 0; },
   savAdd: function () { var v = val("savNew"); if (v) { S.savor.methods.push(v); S.savor.sel = S.savor.methods.length - 1; } },
@@ -886,7 +902,7 @@ var A = {
   print: function () { window.print(); return "skip"; }
 };
 /* 余白づくりを進めた日：データが保存される操作で印を付ける（移動・表示だけ、味わう、取り消しになりうる✓は除く） */
-var NOMARK = ["home", "start", "go", "reset", "todayShuffle", "todayDone", "smallSel", "holdIcs", "danDone", "danStep", "schedSel", "schedClose", "savSel", "savAdd", "savDel", "timer", "timerStop", "savDone", "copy", "print"];
+var NOMARK = ["home", "start", "go", "reset", "todayShuffle", "todayDone", "smallSel", "holdIcs", "danDone", "danStep", "schedSel", "schedClose", "calMove", "savSel", "savAdd", "savDel", "timer", "timerStop", "savDone", "copy", "print"];
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-a]");
   if (!el || el.tagName === "SELECT") return;
