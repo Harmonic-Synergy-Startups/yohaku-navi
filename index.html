@@ -486,13 +486,14 @@ function expPies() {
     '<div><b>1階と2階</b><div class="pie" style="background:' + pieBg(fl, tot) + '"></div><span class="pl">' + leg(fl) + '</span></div></div>';
   return h + '<p class="note" style="margin-top:6px">ひと月の出費 合計 ' + yen(tot) + ' 円のうちの割合です。1階の中に、見直せる出費が隠れていないか眺めてみてください。</p>';
 }
+function baseTotal() { var t = 0; S.exp.forEach(function (e) { if (e.floor === 1 && e.need === "b") t += Number(e.amt) || 0; }); return t; }
 function floorTotal(f) { var t = 0; S.exp.forEach(function (e) { if (e.floor === f) t += Number(e.amt) || 0; }); return t; }
 V.money = function () {
   var h = '<div class="card"><h2>3. 引き算② 支出（所有コスト）</h2><img src="images/scr_money.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">物を買うとき、私たちはお金だけでなく、選ぶ・しまう・手入れする時間とエネルギーも払っています。ケチケチした節約ではなく、「価値の低い出費を減らし、価値の高い出費を守る」引き算です。</p>';
   h += '<h3>ステップ1：出費を全部、洗い出す</h3><img src="images/step_m1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">ひと月のだいたいの金額で大丈夫です。例から選ぶか、「＋」で足してください。ステップ2の振り分け項目として追加されます。</p><div class="chips">';
   EXP_EX.forEach(function (e) { h += '<button class="chip" data-a="expEx" data-v="' + esc(e) + '">＋ ' + esc(e) + '</button>'; });
   h += '</div><div class="addrow"><input type="text" id="expName" placeholder="出費の名前"><input type="number" inputmode="numeric" class="amt" id="expAmt" step="10" min="0" placeholder="月◯円"><button class="mini plus" data-a="expAdd">＋</button></div>';
-  h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝基礎生活費・固定費（家賃・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間など）</div><ul class="list">';
+  h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝生活費（家賃・光熱費・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間など）</div><ul class="list">';
   if (!S.exp.length) h += '<li class="note">まだ出費がありません。上で足してください。</li>';
   S.exp.forEach(function (e, i) {
     h += '<li><span class="x">' + esc(e.name) + '<br><input type="number" inputmode="numeric" step="10" min="0" data-a="expAmtEdit" data-i="' + i + '" value="' + esc(e.amt) + '" placeholder="月◯円" style="width:120px;padding:3px 8px;font-size:14px"> 円</span>' +
@@ -502,12 +503,18 @@ V.money = function () {
   h += '</ul><p class="note">2階は、削らなくて大丈夫です。心の潤いを守ることが、続けるコツです。</p>';
   h += expPies();
   var f1 = S.exp.filter(function (e) { return e.floor === 1; });
-  h += '<h3>ステップ3：1階から、1つだけ見直す</h3><img src="images/step_m3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  h += '<h3>ステップ3：1階を仕分けて、1つだけ見直す</h3><img src="images/step_m3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">';
+  h += '<div class="box">1階の生活費には、生きていくために欠かせない<b>「基礎生活費」</b>と、なくても生きていける<b>「無駄なコスト」</b>が混ざっています。まず仕分けて、「無駄なコスト」の中から1つだけ選びましょう。</div>';
   if (!f1.length) h += '<p class="note">1階に振り分けた出費が、ここに出てきます。</p>';
   else {
     h += '<ul class="list">';
-    f1.forEach(function (e) { h += '<li class="' + (S.review.id === e.id ? "sel" : "") + '"><span class="x" data-a="revSel" data-v="' + e.id + '">' + (S.review.id === e.id ? "● " : "○ ") + esc(e.name) + '（月' + yen(e.amt) + '円）</span></li>'; });
+    f1.forEach(function (e) {
+      var w = e.need === "w";
+      h += '<li class="' + (S.review.id === e.id ? "sel" : "") + '"><span class="x"' + (w ? ' data-a="revSel" data-v="' + e.id + '"' : "") + '>' + (w ? (S.review.id === e.id ? "● " : "○ ") : "") + esc(e.name) + '（月' + yen(e.amt) + '円）</span>' +
+        '<span class="seg"><button class="' + (e.need === "b" ? "on" : "") + '" data-a="expNeed" data-v="b" data-id="' + e.id + '">基礎</button><button class="f2 ' + (w ? "on" : "") + '" data-a="expNeed" data-v="w" data-id="' + e.id + '">無駄</button></span></li>';
+    });
     h += '</ul>';
+    if (!f1.some(function (e) { return e.need === "w"; })) h += '<p class="note">「無駄」に仕分けた出費に ○ が付き、見直す1つを選べるようになります。</p>';
     if (S.review.id) h += '<label class="l">どう見直しますか？（例：解約する・プランを下げる）</label><input type="text" data-f="review.how" value="' + esc(S.review.how) + '"><label class="l">見直して浮く金額（月・円）</label><input type="number" inputmode="numeric" step="10" min="0" data-f="review.saved" value="' + esc(S.review.saved) + '" placeholder="例：1000">';
   }
   var f2 = S.exp.filter(function (e) { return e.floor === 2; });
@@ -524,10 +531,10 @@ V.money = function () {
     f2.forEach(function (e) { h += '<button class="chip ' + (S.up.to === e.name ? "on" : "") + '" data-a="upTo" data-v="' + esc(e.name) + '">' + esc(e.name) + '</button>'; });
     h += '</div><input type="text" data-f="up.to" value="' + esc(S.up.to) + '" placeholder="自由に書く（例：週末のお気に入りのお茶）">';
   }
-  var base = floorTotal(1), after = Math.max(0, base - (Number(S.review.saved) || 0));
-  h += '<h3>ステップ5：副業の最初の目標が見える</h3><img src="images/step_m4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box teal">あなたの基礎生活費（1階の合計）<br><span class="big teal" id="baseTotal">月 ' + yen(base) + ' 円</span>' +
-    (Number(S.review.saved) > 0 ? '<br>見直し後：<b id="afterTotal">月 ' + yen(after) + ' 円</b>' : "") +
-    '</div><p>副業の収入が、この基礎生活費を安定して越えることが、経済的自立のひとつの目安です。基礎生活費を下げると、ゴールは近づきます。</p><p class="note">金額は考え方の目安で、特定の成果や収入を保証するものではありません。</p></div>';
+  var base = baseTotal();
+  h += '<h3>ステップ5：副業の最初の目標が見える</h3><img src="images/step_m4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box teal">あなたの基礎生活費（1階のうち「基礎」に仕分けた合計）<br><span class="big teal" id="baseTotal">月 ' + yen(base) + ' 円</span>' +
+    '<br><span class="note">生活費（1階の合計）：月 ' + yen(floorTotal(1)) + ' 円</span>' +
+    '</div>' + (base ? "" : '<p class="note">ステップ3で「基礎」に仕分けると、ここに基礎生活費が出ます。</p>') + '<p>副業の収入が、この基礎生活費を安定して越えることが、経済的自立のひとつの目安です。無駄なコストを減らして生活費を下げると、ゆとりも生まれます。</p><p class="note">金額は考え方の目安で、特定の成果や収入を保証するものではありません。</p></div>';
   return h + nextBtn("time", "次へ：引き算③ 働き方・時間");
 };
 
@@ -672,7 +679,8 @@ function reportText() {
   L.push("", "■ 生まれた余白");
   L.push("・お金：月 " + yen(S.review.saved) + " 円");
   L.push("・時間：週 " + (S.slot.from ? 15 * (Number(S.slot.days) || 0) : 0) + " 分");
-  L.push("・基礎生活費（1階の合計）：月 " + yen(floorTotal(1)) + " 円");
+  L.push("・生活費（1階の合計）：月 " + yen(floorTotal(1)) + " 円");
+  L.push("・基礎生活費（1階のうち基礎）：月 " + yen(baseTotal()) + " 円");
   var last = S.savor.log[S.savor.log.length - 1];
   L.push("", "■ 余白のひとこと", last ? (last.memo || last.method) : "（まだ）");
   return L.join("\n");
@@ -734,6 +742,7 @@ var A = {
   expEx: function (el) { S.exp.push({ id: uid(), name: el.dataset.v, amt: "", floor: 0 }); },
   expAdd: function () { var n = val("expName"); if (n) S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); },
   expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
+  expNeed: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.need = el.dataset.v; if (e.need !== "w" && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
   expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1 && e.id === S.review.id) S.review = { id: "", saved: "", how: "" }; },
   upFav: function (el) { S.up = S.up || {}; S.up.fav = el.dataset.v; },
   upTo: function (el) { S.up = S.up || {}; S.up.to = el.dataset.v; },
