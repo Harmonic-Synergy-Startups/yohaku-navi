@@ -564,8 +564,8 @@ V.money = function () {
     S.up.alloc = S.up.alloc || {};
     h += '<p><b>' + (sv > 0 ? '1階で浮いた 月' + yen(sv) + '円を' : '1階で浮いたお金を') + '、2階の何に、いくら回したいですか？</b></p>';
     h += '<p class="note">ここには、ステップ1で足して、ステップ2で「2階」に振り分けた出費が並びます。ほかの出費に回したいときは、ステップ1で足して「2階」に振り分けてください。いくつかに分けて回せます（例：貯金に2,000円、本や学びに1,000円）。</p><ul class="list">';
-    f2.forEach(function (e) { h += '<li><span class="x">' + esc(e.name) + '</span><span><input type="number" inputmode="numeric" step="10" min="0" data-u="' + e.id + '" value="' + esc(S.up.alloc[e.id] || "") + '" placeholder="0" style="width:110px;padding:3px 8px;font-size:14px"> 円</span></li>'; });
-    h += '</ul>';
+    f2.forEach(function (e) { h += '<li><span class="x">' + esc(e.name) + '</span><span><input type="number" inputmode="numeric" step="10" min="0" data-u="' + e.id + '" value="' + esc(S.up.alloc[e.id] || "") + '" placeholder="0" style="width:96px;padding:3px 8px;font-size:14px"> 円 <button class="mini" data-a="rev2" data-id="' + e.id + '" style="width:auto;padding:0 8px;font-size:12px">見直す</button></span></li>'; });
+    h += '</ul><p class="note">2階の中にも、今の自分の心を満たしていない出費はありませんか？ あれば「見直す」を押すと、1階の「無駄」に移り、ステップ3で見直せます。</p>';
     var as = allocSum();
     if (sv > 0) h += '<p class="note">' + (as > 0 ? '回すお金の合計：月 ' + yen(as) + ' 円' + (as > sv ? '（浮いた 月' + yen(sv) + '円を超えています。超えた分は計算に入れません）' : (as < sv ? '（残りの 月' + yen(sv - as) + '円は、出費が減った分になります）' : '')) : '金額が空欄のときは、浮いた 月' + yen(sv) + '円を全部2階に回したとして計算します。') + '</p>';
   }
@@ -784,6 +784,7 @@ var A = {
   expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e) delete S.revs[e.id]; },
   expNeed: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.need = el.dataset.v; if (e.need !== "w") delete S.revs[e.id]; else if (!S.revs[e.id]) S.revs[e.id] = { how: "", saved: "" }; },
   expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1) delete S.revs[e.id]; },
+  rev2: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.floor = 1; e.need = "w"; S.revs[e.id] = S.revs[e.id] || { how: "", saved: "" }; if (S.up && S.up.alloc) delete S.up.alloc[e.id]; if (S.up && S.up.fav === e.name) S.up.fav = ""; toast("「" + e.name + "」を1階の無駄に移しました。ステップ3で見直せます"); },
   upFav: function (el) { S.up = S.up || {}; S.up.fav = el.dataset.v; },
   upTo: function (el) { S.up = S.up || {}; S.up.to = el.dataset.v; },
   revSel: function (el) { var id = el.dataset.v; if (S.revs[id]) delete S.revs[id]; else S.revs[id] = { how: "", saved: "" }; },
