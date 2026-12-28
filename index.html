@@ -726,7 +726,7 @@ V.time = function () {
     if (tc || tn) h += '<div class="box teal">見直しで生まれる時間：週 <b>' + hm(tc + tn) + '</b>' + (tc && tn ? '（減らす 週' + hm(tc) + '・ながら 週' + hm(tn) + '）' : (tn ? '（ながら）' : '')) + '</div>';
   }
   h += '<p class="note">疲れている日は、休息そのものも立派な第2領域です。活動項目をもう一度タップすると、その見直しを外せます。●が○に変わります。</p>';
-  h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
+  h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p>ステップ3の時間の見直しを実現させるための「マイルール」を一つ書いてみましょう。</p><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
   h += '<h3>ステップ5：積み上げを見る</h3><img src="images/step_t5.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px">' + tshiftView() +
     '<p class="note">講座1本を作る目安は20〜40時間。15分の積み重ねは、思っているより大きな力になります（目安で、成果を保証するものではありません）。</p></div>';
   return h + nextBtn("savor", "次へ：余白を味わう");
