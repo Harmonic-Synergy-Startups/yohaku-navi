@@ -514,7 +514,7 @@ V.money = function () {
   h += '<h3>ステップ1：出費を全部、洗い出す</h3><img src="images/step_m1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">ひと月のだいたいの金額で大丈夫です。例から選ぶか、「＋」で足してください。ステップ2の振り分け項目として追加されます。</p><div class="chips">';
   EXP_EX.forEach(function (e) { h += '<button class="chip" data-a="expEx" data-v="' + esc(e) + '">＋ ' + esc(e) + '</button>'; });
   h += '</div><div class="addrow"><input type="text" id="expName" placeholder="出費の名前"><input type="number" inputmode="numeric" class="amt" id="expAmt" step="10" min="0" placeholder="月◯円"><button class="mini plus" data-a="expAdd">＋</button></div>';
-  h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝生活費（家賃・光熱費・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間など）</div><ul class="list">';
+  h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝生活費（家賃・光熱費・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間・貯金など）</div><ul class="list">';
   if (!S.exp.length) h += '<li class="note">まだ出費がありません。上で足してください。</li>';
   S.exp.forEach(function (e, i) {
     h += '<li><span class="x">' + esc(e.name) + '<br><input type="number" inputmode="numeric" step="10" min="0" data-a="expAmtEdit" data-i="' + i + '" value="' + esc(e.amt) + '" placeholder="月◯円" style="width:120px;padding:3px 8px;font-size:14px"> 円</span>' +
