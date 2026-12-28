@@ -521,9 +521,9 @@ function baseTotal() { var t = 0; S.exp.forEach(function (e) { if (e.floor === 1
 function floorTotal(f) { var t = 0; S.exp.forEach(function (e) { if (e.floor === f) t += Number(e.amt) || 0; }); return t; }
 V.money = function () {
   var h = '<div class="card"><h2>3. 引き算② 支出（所有コスト）</h2><img src="images/scr_money.jpg" alt="" style="display:block;width:100%;max-width:420px;height:auto;border-radius:14px;margin:4px auto 12px"><p class="note">物を買うとき、私たちはお金だけでなく、選ぶ・しまう・手入れする時間とエネルギーも払っています。ケチケチした節約ではなく、「価値の低い出費を減らし、価値の高い出費を守る」引き算です。</p>';
-  h += '<h3>ステップ1：出費を全部、洗い出す</h3><img src="images/step_m1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">ひと月のだいたいの金額で大丈夫です。例から選ぶか、「＋」で足してください。ステップ2の振り分け項目として追加されます。</p><div class="chips">';
-  EXP_EX.forEach(function (e) { h += '<button class="chip" data-a="expEx" data-v="' + esc(e) + '">＋ ' + esc(e) + '</button>'; });
-  h += '</div><div class="addrow"><input type="text" id="expName" placeholder="出費の名前"><input type="number" inputmode="numeric" class="amt" id="expAmt" step="10" min="0" placeholder="月◯円"><button class="mini plus" data-a="expAdd">＋</button></div>';
+  h += '<h3>ステップ1：出費を全部、洗い出す</h3><img src="images/step_m1.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p class="note">出費の項目を、下の例からタップして選んでください。選んだ項目はステップ2に並ぶので、そこで金額を入れます。例にない出費は、いちばん下の欄に名前を入れて「＋」で足せます（金額も一緒に入れられます）。</p><div class="chips">';
+  EXP_EX.forEach(function (e) { var has = S.exp.some(function (x) { return x.name === e; }); h += '<button class="chip' + (has ? " on" : "") + '" data-a="expEx" data-v="' + esc(e) + '">' + (has ? "✓ " : "＋ ") + esc(e) + '</button>'; });
+  h += '</div><div class="addrow"><input type="text" id="expName" placeholder="例にない出費の名前"><input type="number" inputmode="numeric" class="amt" id="expAmt" step="10" min="0" placeholder="月◯円"><button class="mini plus" data-a="expAdd">＋</button></div>';
   h += '<h3>ステップ2：「1階」と「2階」に振り分ける</h3><img src="images/step_m2.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><div class="box"><b>1階</b>＝生活費（家賃・光熱費・通信費・使っていないサブスク・なんとなくのコンビニなど）<br><b>2階</b>＝心を豊かにする出費（お気に入りのお茶・本や学び・大切な人との時間・貯金など）</div><ul class="list">';
   if (!S.exp.length) h += '<li class="note">まだ出費がありません。上で足してください。</li>';
   S.exp.forEach(function (e, i) {
@@ -779,8 +779,8 @@ var A = {
   danDel: function (el) { S.dan.places.splice(+el.dataset.i, 1); },
   danAdd: function () { var v = val("danNew"); if (v) S.dan.places.push({ n: v, g: 0 }); },
   danRound: function () { S.dan.round++; toast(S.dan.round + "周目へ。少しずつで大丈夫です"); },
-  expEx: function (el) { S.exp.push({ id: uid(), name: el.dataset.v, amt: "", floor: 0 }); },
-  expAdd: function () { var n = val("expName"); if (n) S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); },
+  expEx: function (el) { var n = el.dataset.v; if (S.exp.some(function (x) { return x.name === n; })) { toast("「" + n + "」は追加済みです。ステップ2で金額を入れてください"); return; } S.exp.push({ id: uid(), name: n, amt: "", floor: 0 }); toast("「" + n + "」をステップ2に追加しました"); },
+  expAdd: function () { var n = val("expName"); if (n) { S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); toast("「" + n + "」をステップ2に追加しました"); } },
   expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e) delete S.revs[e.id]; },
   expNeed: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.need = el.dataset.v; if (e.need !== "w") delete S.revs[e.id]; else if (!S.revs[e.id]) S.revs[e.id] = { how: "", saved: "" }; },
   expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1) delete S.revs[e.id]; },
