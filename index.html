@@ -491,20 +491,26 @@ function expPies() {
 }
 function revList() { return S.exp.filter(function (e) { return e.floor === 1 && e.need === "w" && S.revs[e.id]; }); }
 function savedTotal() { var t = 0; revList().forEach(function (e) { t += Number(S.revs[e.id].saved) || 0; }); return t; }
+function moveAmt() { var sv = savedTotal(), v = S.up && S.up.amt !== undefined && S.up.amt !== "" ? Number(S.up.amt) || 0 : sv; return Math.max(0, Math.min(v, sv)); }
 function shiftView() {
   var f1 = floorTotal(1), f2 = floorTotal(2), sv = Math.min(savedTotal(), f1), tot = f1 + f2, nrev = revList().filter(function (e) { return Number(S.revs[e.id].saved) > 0; }).length;
-  if (!sv || !tot) return "";
-  var a1 = f1 - sv, a2 = f2 + sv, pc = function (n) { return Math.round(n / tot * 100); };
+  if (!tot) return "";
+  if (!sv) return '<h3>🔁 1階の無駄を、2階へ回すと</h3><p class="note">ステップ3で「無駄」を見直して、浮く金額を入れると、ここに見直し前と見直し後の金額と割合が、表とグラフで出ます。</p>';
+  var mv = Math.min(moveAmt(), sv), a1 = f1 - sv, a2 = f2 + mv, tot2 = a1 + a2, rest = sv - mv;
+  var pc = function (n, t) { return t ? Math.round(n / t * 100) : 0; };
   var R = "#f45151", T = "#2aa198";
   var td = 'style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:right"', tl = 'style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:left"';
-  var row = function (name, b, a, c) { var d = a - b; return '<tr><td ' + tl + '><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + c + ';margin-right:4px"></i>' + name + '</td><td ' + td + '>' + yen(b) + '円<br><span class="note">' + pc(b) + '%</span></td><td ' + td + '><b>' + yen(a) + '円</b><br><span class="note">' + pc(a) + '%</span></td><td ' + td + '>' + (d > 0 ? "＋" : "−") + yen(Math.abs(d)) + '円</td></tr>'; };
+  var dif = function (d) { return d === 0 ? "±0円" : (d > 0 ? "＋" : "−") + yen(Math.abs(d)) + "円"; };
+  var row = function (name, b, a, c, pct) { return '<tr><td ' + tl + '>' + (c ? '<i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + c + ';margin-right:4px"></i>' : "") + name + '</td><td ' + td + '>' + yen(b) + '円' + (pct ? '<br><span class="note">' + pc(b, tot) + '%</span>' : "") + '</td><td ' + td + '><b>' + yen(a) + '円</b>' + (pct ? '<br><span class="note">' + pc(a, tot2) + '%</span>' : "") + '</td><td ' + td + '>' + dif(a - b) + '</td></tr>'; };
   var h = '<h3>🔁 1階の無駄を、2階へ回すと</h3>';
-  h += '<p class="note">1階の「無駄」を' + nrev + 'つ見直して浮いた 月' + yen(sv) + '円を、2階' + (S.up.to ? "の「" + esc(S.up.to) + "」" : "") + 'に回した場合の変化です（未分類の出費は含みません）。</p>';
+  h += '<p class="note">1階の「無駄」を' + nrev + 'つ見直して浮いた 月' + yen(sv) + '円のうち、月' + yen(mv) + '円を2階' + (S.up.to ? "の「" + esc(S.up.to) + "」" : "") + 'に回した場合の変化です（未分類の出費は含みません）。</p>';
   h += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0"><tr><th ' + tl + '></th><th ' + td + '>見直し前</th><th ' + td + '>見直し後</th><th ' + td + '>変化</th></tr>' +
-    row("1階 生活費", f1, a1, R) + row("2階 心を豊かにする出費", f2, a2, T) + '</table>';
-  var pie = function (title, x1, x2) { return '<div><b>' + title + '</b><div class="pie" style="background:' + pieBg([["1階", x1, R], ["2階", x2, T]].filter(function (q) { return q[1] > 0; }), tot) + '"></div><span class="pl"><span style="display:block">1階 ' + pc(x1) + '%</span><span style="display:block">2階 ' + pc(x2) + '%</span></span></div>'; };
+    row("1階 生活費", f1, a1, R, true) + row("2階 心を豊かにする出費", f2, a2, T, true) + row("合計", tot, tot2, "", false) + '</table>';
+  var pie = function (title, x1, x2) { var t = x1 + x2; return '<div><b>' + title + '</b><div class="pie" style="background:' + pieBg([["1階", x1, R], ["2階", x2, T]].filter(function (q) { return q[1] > 0; }), t) + '"></div><span class="pl"><span style="display:block">1階 ' + yen(x1) + '円（' + pc(x1, t) + '%）</span><span style="display:block">2階 ' + yen(x2) + '円（' + pc(x2, t) + '%）</span></span></div>'; };
   h += '<div class="pies" style="grid-template-columns:1fr 1fr">' + pie("見直し前", f1, f2) + pie("見直し後", a1, a2) + '</div>';
-  h += '<div class="box teal">出費の合計は同じ 月' + yen(tot) + '円のまま、心を豊かにするお金が <b>' + pc(f2) + '% → ' + pc(a2) + '%</b> に増えました。1年で <b>' + yen(sv * 12) + '円</b> が、2階に回ります。<br>慣れてきたら、ステップ3で「無駄」をもう1つ見直してみましょう。見直すたびに、ここに積み上がっていきます。</div>';
+  h += '<div class="box teal">心を豊かにするお金の割合が <b>' + pc(f2, tot) + '% → ' + pc(a2, tot2) + '%</b> に増えました。1年で <b>' + yen(mv * 12) + '円</b> が、2階に回ります。' +
+    (rest > 0 ? '<br>回さなかった 月' + yen(rest) + '円は、出費そのものが減った分です（1年で ' + yen(rest * 12) + '円）。' : "") +
+    '<br>慣れてきたら、ステップ3で「無駄」をもう1つ見直してみましょう。見直すたびに、ここに積み上がっていきます。</div>';
   return h;
 }
 function baseTotal() { var t = 0; S.exp.forEach(function (e) { if (e.floor === 1 && e.need === "b") t += Number(e.amt) || 0; }); return t; }
@@ -537,8 +543,8 @@ V.money = function () {
       if (on) h += '<li style="display:block;border-top:0;margin-top:-6px"><label class="l">「' + esc(e.name) + '」をどう見直しますか？（例：解約する・プランを下げる）</label><input type="text" data-r="' + e.id + '" data-k="how" value="' + esc(S.revs[e.id].how) + '"><label class="l">見直して浮く金額（月・円）</label><input type="number" inputmode="numeric" step="10" min="0" data-r="' + e.id + '" data-k="saved" value="' + esc(S.revs[e.id].saved) + '" placeholder="例：1000"></li>';
     });
     h += '</ul>';
-    if (!f1.some(function (e) { return e.need === "w"; })) h += '<p class="note">「無駄」に仕分けた出費に ○ が付き、見直すものを選べるようになります。</p>';
-    else h += '<p class="note">まずは1つで大丈夫です。慣れてきたら、○ をタップして2つ目、3つ目と見直せます（もう一度タップで取り消し）。</p>';
+    if (!f1.some(function (e) { return e.need === "w"; })) h += '<p class="note">「無駄」に仕分けると、その出費の下に、どう見直すかと、浮く金額を入れる欄が出ます。</p>';
+    else h += '<p class="note">まずは1つで大丈夫です。今は見直さない出費は、● をタップすると欄が閉じます（○ をタップで開きます）。</p>';
     var stt = savedTotal(); if (stt > 0) h += '<p><b>見直して浮くお金の合計：月 ' + yen(stt) + ' 円</b></p>';
   }
   var f2 = S.exp.filter(function (e) { return e.floor === 2; });
@@ -554,6 +560,7 @@ V.money = function () {
     h += '<p><b>' + (sv > 0 ? '1階で浮いた 月' + yen(sv) + '円を' : '1階で浮いたお金を') + '、2階の何に回したいですか？</b></p><div class="chips">';
     f2.forEach(function (e) { h += '<button class="chip ' + (S.up.to === e.name ? "on" : "") + '" data-a="upTo" data-v="' + esc(e.name) + '">' + esc(e.name) + '</button>'; });
     h += '</div><input type="text" data-f="up.to" value="' + esc(S.up.to) + '" placeholder="自由に書く（例：週末のお気に入りのお茶）">';
+    if (sv > 0) h += '<label class="l">2階に回す金額（月・円）</label><input type="number" inputmode="numeric" step="10" min="0" data-f="up.amt" value="' + esc(S.up.amt === undefined ? "" : S.up.amt) + '" placeholder="' + sv + '"><p class="note">空欄のときは、浮いた 月' + yen(sv) + '円を全部回したとして計算します。</p>';
   }
   h += shiftView();
   var base = baseTotal();
@@ -767,7 +774,7 @@ var A = {
   expEx: function (el) { S.exp.push({ id: uid(), name: el.dataset.v, amt: "", floor: 0 }); },
   expAdd: function () { var n = val("expName"); if (n) S.exp.push({ id: uid(), name: n, amt: val("expAmt"), floor: 0 }); },
   expDel: function (el) { var e = S.exp.splice(+el.dataset.i, 1)[0]; if (e) delete S.revs[e.id]; },
-  expNeed: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.need = el.dataset.v; if (e.need !== "w") delete S.revs[e.id]; },
+  expNeed: function (el) { var e = S.exp.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!e) return; e.need = el.dataset.v; if (e.need !== "w") delete S.revs[e.id]; else if (!S.revs[e.id]) S.revs[e.id] = { how: "", saved: "" }; },
   expFloor: function (el) { var e = S.exp[+el.dataset.i]; e.floor = +el.dataset.v; if (e.floor !== 1) delete S.revs[e.id]; },
   upFav: function (el) { S.up = S.up || {}; S.up.fav = el.dataset.v; },
   upTo: function (el) { S.up = S.up || {}; S.up.to = el.dataset.v; },
@@ -834,7 +841,7 @@ document.addEventListener("change", function (e) {
   if (el.dataset.r) { var rr = S.revs[el.dataset.r]; if (rr) { rr[el.dataset.k] = el.value; save(); if (el.dataset.k === "saved") rerender(); } }
   else if (el.dataset.f) {
     var p = el.dataset.f.split("."); S[p[0]][p[1]] = el.value; save();
-    if (/^(rent|review|slot\.days)/.test(el.dataset.f) || el.dataset.f === "slot.days") rerender();
+    if (/^(rent|review|slot\.days|up\.amt)/.test(el.dataset.f) || el.dataset.f === "slot.days") rerender();
     if (el.dataset.f.indexOf("tori.") === 0) rerender();
   } else if (el.dataset.a === "expAmtEdit") { S.exp[+el.dataset.i].amt = el.value; save(); rerender(); }
   else if (el.dataset.a === "schedF" && S.schedSel) {
