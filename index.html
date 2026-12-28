@@ -607,10 +607,12 @@ function actInfo(name) {
   var same = r.every(function (x) { return x === r[0]; }), onlyWd = r.length === 5 && DAYS.every(function (d) { return d[0] === "wd" || !S.sched[d[0]].some(function (e) { return e[2] === name; }); });
   return "週" + hm(wk) + "・" + (onlyWd ? "平日のみ" : "週" + r.length + "日") + "・" + (same ? "1日" : "1日平均") + hm(Math.round(wk / r.length));
 }
-function tcutList() { return S.acts.filter(function (a) { return (a.q === 3 || a.q === 4) && S.tcuts[a.name]; }); }
+function tcutList() { return S.acts.filter(function (a) { return (a.q === 1 || a.q === 3 || a.q === 4) && S.tcuts[a.name]; }); }
+function isNagara(a) { return a.q === 1 || S.tcuts[a.name].mode === "n"; }
 function tcutMin(a) { var t = S.tcuts[a.name]; return Math.min((Number(t.min) || 15) * (Number(t.days) || 0), weekMin(a.name)); }
 function tcutUse(a) { var u = S.tcuts[a.name].use; return S.acts.some(function (x) { return x.name === u && x.q === 2; }) ? u : ""; }
-function tcutTotal() { var t = 0; tcutList().forEach(function (a) { t += tcutMin(a); }); return t; }
+function tcutTotal() { var t = 0; tcutList().forEach(function (a) { if (!isNagara(a)) t += tcutMin(a); }); return t; }
+function nagaraTotal() { var t = 0; tcutList().forEach(function (a) { if (isNagara(a)) t += tcutMin(a); }); return t; }
 function weekByQ() { var m = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }; DAYS.forEach(function (d) { S.sched[d[0]].forEach(function (e) { m[actQOf(e[2]) || 0] += dur(e) * (d[0] === "wd" ? 5 : 1); }); }); return m; }
 function qPie(title, m) {
   var tot = 0, acc = 0, stops = []; [1, 2, 3, 4, 0].forEach(function (q) { tot += m[q]; });
@@ -619,8 +621,11 @@ function qPie(title, m) {
   return '<div><b>' + title + '</b><div class="pie" style="background:' + (tot ? "conic-gradient(" + stops.join(",") + ")" : "#eee") + '"></div><span class="pl">' + (lines || "予定なし") + '</span></div>';
 }
 function tshiftView() {
-  var list = tcutList(), cut = tcutTotal();
-  if (!cut) return '<p class="note">ステップ3で見直す活動を選ぶと、ここに、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>';
+  var list = tcutList().filter(function (x) { return !isNagara(x); }), cut = tcutTotal(), ng = nagaraTotal(), nl = tcutList().filter(isNagara);
+  if (!cut && !ng) return '<p class="note">ステップ3で見直す活動を選ぶと、ここに、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>';
+  var ngBox = ng ? '<div class="box">🎧 <b>ながら時間</b>：' + nl.map(function (x) { var u = tcutUse(x); return esc(x.name) + "中に" + (u ? esc(u) : "第2領域の活動") + "（週" + hm(tcutMin(x)) + "）"; }).join("、") + '<br>時間は減らさずに重ねるので、上の表やグラフには含めず、第2領域の時間に <b>週' + hm(ng) + '</b> を足して数えます。</div>' : "";
+  var yr = '<div class="box teal">1年で約 <span class="big teal">' + Math.round((cut + ng) * 52 / 60) + '</span> 時間が、第2領域に生まれます' + (cut && ng ? '（減らした時間 週' + hm(cut) + '＋ながら時間 週' + hm(ng) + '）' : '') + '。<br>慣れてきたら、ステップ3で、見直す活動をもう1つ増やしてみましょう。</div>';
+  if (!cut) return '<p class="note">ステップ3で「減らす」見直しを選ぶと、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>' + ngBox + yr;
   var b = weekByQ(), a = { 0: b[0], 1: b[1], 2: b[2] + cut, 3: b[3], 4: b[4] };
   list.forEach(function (x) { a[x.q] -= tcutMin(x); });
   var tot = b[0] + b[1] + b[2] + b[3] + b[4], pc = function (n) { return tot ? Math.round(n / tot * 100) : 0; };
@@ -631,7 +636,7 @@ function tshiftView() {
   h += '<table style="width:100%;border-collapse:collapse;font-size:13px;margin:6px 0"><tr><th ' + tl + '></th><th ' + td + '>見直し前</th><th ' + td + '>見直し後</th><th ' + td + '>変化</th></tr>' +
     [1, 2, 3, 4].map(row).join("") + (b[0] ? row(0) : "") + '<tr><td ' + tl + '>合計</td><td ' + td + '>' + hm(tot) + '</td><td ' + td + '><b>' + hm(tot) + '</b></td><td ' + td + '>±0</td></tr></table>';
   h += '<div class="pies" style="grid-template-columns:1fr 1fr">' + qPie("見直し前", b) + qPie("見直し後", a) + '</div>';
-  h += '<div class="box teal">第2領域の割合が <b>' + pc(b[2]) + '% → ' + pc(a[2]) + '%</b> に増えました。<br>1年で約 <span class="big teal">' + Math.round(cut * 52 / 60) + '</span> 時間が、第2領域に生まれます。<br>慣れてきたら、ステップ3で、見直す活動をもう1つ増やしてみましょう。</div>';
+  h += '<div class="box teal">第2領域の割合が <b>' + pc(b[2]) + '% → ' + pc(a[2]) + '%</b> に増えました。</div>' + ngBox + yr;
   return h;
 }
 var QC = { 1: "#f59a9a", 2: "#4fbcb1", 3: "#f2c063", 4: "#b8b8b8", 0: "#efe7e5" };
@@ -698,10 +703,10 @@ V.time = function () {
   });
   h += '</ul>';
   h += piesView();
-  var c = S.acts.filter(function (a) { return a.q === 3 || a.q === 4; });
-  h += '<h3>ステップ3：第3・第4領域から、減らせそうな15分と、その15分を第2領域の何に使うかを選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p>第3・第4領域から、15分減らせそうな活動を、まずは1つ選んでください。慣れてきたら、2つ目、3つ目と、見直す活動を増やせます。</p>';
+  var c = S.acts.filter(function (a) { return a.q === 3 || a.q === 4; }).concat(S.acts.filter(function (a) { return a.q === 1; }));
+  h += '<h3>ステップ3：第3・第4領域から、減らせそうな15分と、その15分を第2領域の何に使うかを選ぶ</h3><img src="images/step_t3.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><p>第3・第4領域から、15分減らせそうな活動を、まずは1つ選んでください。慣れてきたら、2つ目、3つ目と、見直す活動を増やせます。</p><p class="note">通勤中に資格の勉強をするなど、時間は減らさずに、同じ時間に第2領域の活動を重ねる「ながら」も選べます（第1領域の活動は「ながら」だけ選べます）。</p>';
   var c2 = S.acts.filter(function (a) { return a.q === 2; });
-  if (!c.length) h += '<p class="note">第3・第4領域に分けた活動が、ここに出てきます。</p>';
+  if (!c.length) h += '<p class="note">第3・第4領域（と第1領域）に分けた活動が、ここに出てきます。</p>';
   else {
     h += '<ul class="list">';
     c.forEach(function (a) {
@@ -709,16 +714,16 @@ V.time = function () {
       if (t && Number(t.days) > nd) t.days = String(nd);
       h += '<li class="' + (t ? "sel" : "") + '"><span class="x" data-a="tcutSel" data-v="' + esc(a.name) + '">' + (t ? "● " : "○ ") + esc(a.name) + (inf ? ' <span class="note">（' + inf + '）</span>' : "") + '</span></li>';
       if (t) {
-        var u = tcutUse(a);
-        h += '<li style="display:block;border-top:0;margin-top:-6px"><label class="l">減らす時間（1日あたり）</label><select data-tc="' + esc(a.name) + '" data-k="min">' + [15, 30, 45, 60, 75, 90, 105, 120].map(function (n) { return '<option value="' + n + '"' + (Number(t.min) === n ? " selected" : "") + '>' + hm(n) + '</option>'; }).join("") + '</select>' +
-          '<label class="l">その時間を、第2領域の何に使いますか？</label>' + (c2.length ? '<select data-tc="' + esc(a.name) + '" data-k="use"><option value="">（選んでください）</option>' + c2.map(function (x) { return '<option' + (u === x.name ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select>' : '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>') +
+        var u = tcutUse(a), ngr = isNagara(a);
+        h += '<li style="display:block;border-top:0;margin-top:-6px">' + (a.q === 1 ? '<p class="note">第1領域の活動なので、時間は減らさず「ながら」で重ねます。</p>' : '<span class="seg" style="margin-bottom:6px"><button class="' + (ngr ? "" : "on") + '" data-a="tcutMode" data-v="' + esc(a.name) + '" data-m="c">減らす</button><button class="f2 ' + (ngr ? "on" : "") + '" data-a="tcutMode" data-v="' + esc(a.name) + '" data-m="n">ながら</button></span>') + '<label class="l">' + (ngr ? "重ねる時間" : "減らす時間") + '（1日あたり）</label><select data-tc="' + esc(a.name) + '" data-k="min">' + [15, 30, 45, 60, 75, 90, 105, 120].map(function (n) { return '<option value="' + n + '"' + (Number(t.min) === n ? " selected" : "") + '>' + hm(n) + '</option>'; }).join("") + '</select>' +
+          '<label class="l">' + (ngr ? "その時間に、同時にする第2領域の活動は？" : "その時間を、第2領域の何に使いますか？") + '</label>' + (c2.length ? '<select data-tc="' + esc(a.name) + '" data-k="use"><option value="">（選んでください）</option>' + c2.map(function (x) { return '<option' + (u === x.name ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select>' : '<p class="note">ステップ2で第2領域（2）に分けた活動が、ここに出てきます。</p>') +
           '<label class="l">週に何日？' + (nd < 7 ? '（この活動がある' + nd + '日まで）' : '') + '</label><select data-tc="' + esc(a.name) + '" data-k="days">' + [1, 2, 3, 4, 5, 6, 7].filter(function (n) { return n <= nd; }).map(function (n) { return '<option' + (Number(t.days) === n ? " selected" : "") + '>' + n + '</option>'; }).join("") + '</select>' +
-          (wk && (Number(t.min) || 15) * (Number(t.days) || 0) > wk ? '<p class="note" style="color:var(--red-dark)">この活動は週' + hm(wk) + 'までしか減らせないため、' + hm(wk) + 'で計算しています。</p>' : '') + '</li>';
+          (wk && (Number(t.min) || 15) * (Number(t.days) || 0) > wk ? '<p class="note" style="color:var(--red-dark)">この活動は週' + hm(wk) + 'までしか' + (ngr ? "重ねられない" : "減らせない") + 'ため、' + hm(wk) + 'で計算しています。</p>' : '') + '</li>';
       }
     });
     h += '</ul>';
-    var tc = tcutTotal();
-    if (tc) h += '<div class="box teal">見直しで生まれる時間：週 <b>' + hm(tc) + '</b></div>';
+    var tc = tcutTotal(), tn = nagaraTotal();
+    if (tc || tn) h += '<div class="box teal">見直しで生まれる時間：週 <b>' + hm(tc + tn) + '</b>' + (tc && tn ? '（減らす 週' + hm(tc) + '・ながら 週' + hm(tn) + '）' : (tn ? '（ながら）' : '')) + '</div>';
   }
   h += '<p class="note">使いたい活動が見当たらないときは、ステップ1でカレンダーに予定を足して（または書き換えて）、ステップ2で「2」（第2領域）を選ぶと、選べるようになります。疲れている日は、休息そのものも立派な第2領域です。もう一度タップすると、その見直しを外せます。</p>';
   h += '<h3>ステップ4：自分ルールを1つ決める</h3><img src="images/step_t4.jpg" alt="" style="display:block;width:72%;max-width:300px;height:auto;border-radius:12px;margin:2px auto 10px"><input type="text" data-f="slot.rule" value="' + esc(S.slot.rule) + '" placeholder="例：月曜と金曜は、定時で帰る">';
@@ -758,12 +763,13 @@ function reportText() {
   var alr = allocList();
   if (S.up && (S.up.fav || alr.length || S.up.to)) L.push("・2階：大切にしたい出費＝" + (S.up.fav || "（まだ）") + "／浮いたお金の行き先＝" + (alr.length ? alr.map(function (x) { return x[0] + " " + yen(x[1]) + "円"; }).join("、") : (S.up.to || "（まだ）")));
   var tl2 = tcutList();
-  L.push("・時間：" + (tl2.length ? tl2.map(function (a) { var t = S.tcuts[a.name], u = tcutUse(a); return a.name + "を1日" + (Number(t.min) || 15) + "分×週" + (Number(t.days) || 0) + "日減らす → " + (u || "第2領域へ"); }).join("／") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
+  L.push("・時間：" + (tl2.length ? tl2.map(function (a) { var t = S.tcuts[a.name], u = tcutUse(a); return isNagara(a) ? a.name + "中に" + (u || "第2領域の活動") + "（ながら 1日" + hm(Number(t.min) || 15) + "×週" + (Number(t.days) || 0) + "日）" : a.name + "を1日" + hm(Number(t.min) || 15) + "×週" + (Number(t.days) || 0) + "日減らす → " + (u || "第2領域へ"); }).join("／") : "（まだ）") + (S.slot.rule ? "／自分ルール：" + S.slot.rule : ""));
   var dr = S.dan.round, dc = 0; S.dan.places.forEach(function (p) { if (S.dan.log["r" + dr + ":" + p.n]) dc++; });
   if (S.smallLog.length) L.push("・断捨離チャレンジ：" + dr + "周目（" + dc + "/" + S.dan.places.length + "か所）");
   L.push("", "■ 生まれた余白");
   L.push("・お金：月 " + yen(savedTotal()) + " 円");
-  L.push("・時間：週 " + hm(tcutTotal()) + "（1年で約" + Math.round(tcutTotal() * 52 / 60) + "時間）");
+  var tt2 = tcutTotal() + nagaraTotal();
+  L.push("・時間：週 " + hm(tt2) + (nagaraTotal() ? "（うち、ながら 週" + hm(nagaraTotal()) + "）" : "") + "（1年で約" + Math.round(tt2 * 52 / 60) + "時間）");
   L.push("・生活費（1階の合計）：月 " + yen(floorTotal(1)) + " 円");
   L.push("・基礎生活費（1階のうち基礎）：月 " + yen(baseTotal()) + " 円");
   var last = S.savor.log[S.savor.log.length - 1];
@@ -847,7 +853,8 @@ var A = {
   schedDel: function () { var ss = S.schedSel; if (ss) { S.sched[ss.d].splice(ss.i, 1); S.schedSel = null; } },
   schedClose: function () { S.schedSel = null; },
   actQ: function (el) { var a = S.acts[+el.dataset.i]; a.q = +el.dataset.v; },
-  tcutSel: function (el) { var n = el.dataset.v; if (S.tcuts[n]) delete S.tcuts[n]; else S.tcuts[n] = { min: "15", use: "", days: "5" }; },
+  tcutSel: function (el) { var n = el.dataset.v; if (S.tcuts[n]) delete S.tcuts[n]; else S.tcuts[n] = { min: "15", use: "", days: "5", mode: actQOf(n) === 1 ? "n" : "c" }; },
+  tcutMode: function (el) { var t = S.tcuts[el.dataset.v]; if (t) t.mode = el.dataset.m; },
   savSel: function (el) { S.savor.sel = +el.dataset.i; },
   savDel: function (el) { var i = +el.dataset.i; S.savor.methods.splice(i, 1); if (S.savor.sel >= S.savor.methods.length) S.savor.sel = 0; },
   savAdd: function () { var v = val("savNew"); if (v) { S.savor.methods.push(v); S.savor.sel = S.savor.methods.length - 1; } },
