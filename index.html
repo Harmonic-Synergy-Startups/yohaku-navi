@@ -92,6 +92,11 @@ label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
 .cal div{aspect-ratio:1;border-radius:8px;background:#f6eeec;font-size:11px;display:grid;place-items:center;color:var(--sub)}
 .cal div.on{background:var(--teal);color:#fff}
+.cal div.sv{background:#f0a35e;color:#fff}
+.cal div.on.sv{background:linear-gradient(135deg,var(--teal) 50%,#f0a35e 50%)}
+.calkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0}
+.calkey i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.btn.rest{background:#fff;color:#b86a2a;border:1.5px solid #f0a35e}
 .sched{display:grid;grid-template-columns:30px repeat(3,1fr);gap:4px;margin:8px 0}
 .sched .hd{text-align:center;font-size:13px;font-weight:700;color:var(--red-dark);padding:2px 0}
 .sched .col{position:relative;background:#fbf4f2;border-radius:10px}
@@ -306,11 +311,12 @@ function todayCard(full) {
   });
   h += '</ul>';
   if (full) {
-    var days = Object.keys(S.days).length;
-    h += '<h3>できた日</h3><div class="cal">';
+    var days = Object.keys(S.days).length, svd = {};
+    S.savor.log.forEach(function (x) { svd[x.d] = true; });
+    h += '<h3>できた日</h3><div class="calkey"><span><i style="background:var(--teal)"></i>引き算ができた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
     var d = new Date(); d.setDate(d.getDate() - 27);
-    for (var k = 0; k < 28; k++) { var key = ymd(d); h += '<div class="' + (S.days[key] ? "on" : "") + '">' + d.getDate() + '</div>'; d.setDate(d.getDate() + 1); }
-    h += '</div><p class="note">これまでに引き算ができた日：' + days + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
+    for (var k = 0; k < 28; k++) { var key = ymd(d); h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv" : "")).trim() + '">' + d.getDate() + '</div>'; d.setDate(d.getDate() + 1); }
+    h += '</div><p class="note">これまでに引き算ができた日：' + days + '日／余白を味わえた日：' + Object.keys(svd).length + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
   }
   return h + '</div>';
 }
@@ -337,6 +343,7 @@ V.home = function () {
   h += nx ? '<button class="btn" data-a="go" data-v="' + nx.id + '">続きから：' + nx.name + '</button>' : '<button class="btn teal" data-a="go" data-v="report">余白レポートを見る</button>';
   h += '</div>';
   h += todayCard(false);
+  h += '<button class="btn rest" data-a="go" data-v="savor">何もしたくない日はこちら（余白を味わう）</button>';
   h += '<button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button>';
   return h;
 };
@@ -868,7 +875,7 @@ var A = {
     return "skip";
   },
   timerStop: function () { clearInterval(timer.h); return "skip"; },
-  savDone: function () { var m = S.savor.methods[S.savor.sel] || "余白を味わう"; S.savor.log.push({ d: ymd(), method: m, memo: val("savMemo") }); clearInterval(timer.h); timer.left = 0; markDay(); toast("余白を味わえましたね"); },
+  savDone: function () { var m = S.savor.methods[S.savor.sel] || "余白を味わう"; S.savor.log.push({ d: ymd(), method: m, memo: val("savMemo") }); clearInterval(timer.h); timer.left = 0; toast("余白を味わえましたね"); },
   copy: function () {
     var txt = reportText();
     var ok = function () { toast("コピーしました"); };
