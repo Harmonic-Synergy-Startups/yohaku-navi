@@ -366,7 +366,7 @@ V.home = function () {
 V.today = function () { return todayCard(true) + backBtn(); };
 
 function backBtn() { return '<button class="btn ghost" data-a="home">← ホームに戻る</button>'; }
-function nextBtn(v, label) { return '<button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button><button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
+function nextBtn(v, label) { return '<p class="note center" style="margin:14px 0 0">このナビで入力を進めたことも、立派な余白づくりです。<br>' + (view() === "savor" ? "味わえた日" : "進めた日") + 'には、カレンダーに印が付きます。<br>ときどき、これまでの歩みを眺めてみてくださいね。</p><button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button><button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
 
 /* 1. トリセツ */
 var TQ = [
