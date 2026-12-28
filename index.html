@@ -313,10 +313,10 @@ function todayCard(full) {
   if (full) {
     var days = Object.keys(S.days).length, svd = {};
     S.savor.log.forEach(function (x) { svd[x.d] = true; });
-    h += '<h3>できた日</h3><div class="calkey"><span><i style="background:var(--teal)"></i>引き算ができた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
+    h += '<h3>できた日</h3><div class="calkey"><span><i style="background:var(--teal)"></i>余白づくりを進めた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
     var d = new Date(); d.setDate(d.getDate() - 27);
     for (var k = 0; k < 28; k++) { var key = ymd(d); h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv" : "")).trim() + '">' + d.getDate() + '</div>'; d.setDate(d.getDate() + 1); }
-    h += '</div><p class="note">これまでに引き算ができた日：' + days + '日／余白を味わえた日：' + Object.keys(svd).length + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
+    h += '</div><p class="note">これまでに余白づくりを進めた日：' + days + '日／余白を味わえた日：' + Object.keys(svd).length + '日。空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
   }
   return h + '</div>';
 }
@@ -351,7 +351,7 @@ V.home = function () {
 V.today = function () { return todayCard(true) + backBtn(); };
 
 function backBtn() { return '<button class="btn ghost" data-a="home">← ホームに戻る</button>'; }
-function nextBtn(v, label) { return '<button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
+function nextBtn(v, label) { return '<button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button><button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
 
 /* 1. トリセツ */
 var TQ = [
@@ -885,6 +885,8 @@ var A = {
   },
   print: function () { window.print(); return "skip"; }
 };
+/* 余白づくりを進めた日：データが保存される操作で印を付ける（移動・表示だけ、味わう、取り消しになりうる✓は除く） */
+var NOMARK = ["home", "start", "go", "reset", "todayShuffle", "todayDone", "smallSel", "holdIcs", "danDone", "danStep", "schedSel", "schedClose", "savSel", "savAdd", "savDel", "timer", "timerStop", "savDone", "copy", "print"];
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-a]");
   if (!el || el.tagName === "SELECT") return;
@@ -892,6 +894,7 @@ document.addEventListener("click", function (e) {
   if (el.tagName === "A") e.preventDefault();
   var r = f(el);
   if (r === "skip") return;
+  if (NOMARK.indexOf(el.dataset.a) < 0) markDay();
   save();
   if (["home", "go", "start", "reset"].indexOf(el.dataset.a) < 0) rerender();
 });
@@ -902,6 +905,7 @@ document.addEventListener("keydown", function (e) {
 });
 document.addEventListener("change", function (e) {
   var el = e.target;
+  if (el.closest(".card") && ["home", "today", "savor", "report"].indexOf(view()) < 0) markDay();
   if (el.dataset.u) { S.up = S.up || {}; S.up.alloc = S.up.alloc || {}; S.up.alloc[el.dataset.u] = el.value; save(); rerender(); }
   else if (el.dataset.tc) { var tt = S.tcuts[el.dataset.tc]; if (tt) { tt[el.dataset.k] = el.value; save(); rerender(); } }
   else if (el.dataset.r) { var rr = S.revs[el.dataset.r]; if (rr) { rr[el.dataset.k] = el.value; save(); if (el.dataset.k === "saved") rerender(); } }
