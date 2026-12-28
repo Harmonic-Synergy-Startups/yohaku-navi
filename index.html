@@ -98,6 +98,7 @@ label.l{display:block;font-size:14px;font-weight:500;margin:10px 0 4px}
 .cal div.td{outline:2px solid var(--red);outline-offset:-2px}
 .calhead{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0}
 .calhead b{font-size:16px}
+.sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-1px;margin:0 5px 0 2px}
 .calhead .mini:disabled{opacity:.3}
 .cal div.on.sv{background:linear-gradient(135deg,var(--teal) 50%,#f0a35e 50%)}
 .calkey{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0}
@@ -307,6 +308,27 @@ function todayPicks() {
   var ps = pools();
   return ps.map(function (p, i) { return p[(hash(t + ":" + i) + S.today.off[i]) % p.length]; });
 }
+function calCard() {
+  var h = '<div class="card"><h2>📅 できた日のカレンダー</h2>';
+  var tk = ymd(), tOn = !!S.days[tk], tSv = S.savor.log.some(function (x) { return x.d === tk; });
+  h += '<div class="box">' + (tOn || tSv ? (tOn ? '今日：<i class="sw" style="background:var(--teal)"></i>余白づくりを進めました' : '') + (tOn && tSv ? '<br>' : '') + (tSv ? '今日：<i class="sw" style="background:#f0a35e"></i>余白を味わえました' : '') : '今日は、まだ印がありません。何もしない日も、大切な余白です。') + '</div>';
+    var days = Object.keys(S.days).length, svd = {};
+    S.savor.log.forEach(function (x) { svd[x.d] = true; });
+    var now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth() + calOff, 1), y = m0.getFullYear(), mo = m0.getMonth();
+    var last = new Date(y, mo + 1, 0).getDate(), pre = ymd(m0).slice(0, 8), mOn = 0, mSv = 0, tdy = ymd();
+    h += '<div class="calhead"><button class="mini" data-a="calMove" data-v="-1" title="前の月">‹</button><b>' + y + '年' + (mo + 1) + '月</b><button class="mini" data-a="calMove" data-v="1" title="次の月"' + (calOff >= 0 ? ' disabled' : '') + '>›</button></div>';
+    h += '<div class="calkey"><span><i style="background:var(--teal)"></i>余白づくりを進めた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
+    ["日", "月", "火", "水", "木", "金", "土"].forEach(function (w) { h += '<div class="wk">' + w + '</div>'; });
+    for (var k = 0; k < m0.getDay(); k++) h += '<div class="blank"></div>';
+    for (var dd = 1; dd <= last; dd++) {
+      var key = pre + ("0" + dd).slice(-2);
+      if (S.days[key]) mOn++; if (svd[key]) mSv++;
+      h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv " : "") + (key === tdy ? "td" : "")).trim() + '">' + dd + '</div>';
+    }
+    h += '</div><p class="note">' + (mo + 1) + '月：余白づくりを進めた日 ' + mOn + '日／余白を味わえた日 ' + mSv + '日<br>これまでの合計：余白づくりを進めた日 ' + days + '日／余白を味わえた日 ' + Object.keys(svd).length + '日<br>空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
+  return h + '</div>';
+}
+
 function todayCard(full) {
   var picks = todayPicks();
   var cats = ["① 持ち物", "② 支出", "③ 時間"];
@@ -317,22 +339,6 @@ function todayCard(full) {
       '<button class="check ' + (S.today.done[i] ? "on" : "") + '" data-gc-done data-a="todayDone" data-i="' + i + '">' + (S.today.done[i] ? "✓" : "") + '</button></li>';
   });
   h += '</ul>';
-  if (full) {
-    var days = Object.keys(S.days).length, svd = {};
-    S.savor.log.forEach(function (x) { svd[x.d] = true; });
-    var now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth() + calOff, 1), y = m0.getFullYear(), mo = m0.getMonth();
-    var last = new Date(y, mo + 1, 0).getDate(), pre = ymd(m0).slice(0, 8), mOn = 0, mSv = 0, tdy = ymd();
-    h += '<h3>できた日</h3><div class="calhead"><button class="mini" data-a="calMove" data-v="-1" title="前の月">‹</button><b>' + y + '年' + (mo + 1) + '月</b><button class="mini" data-a="calMove" data-v="1" title="次の月"' + (calOff >= 0 ? ' disabled' : '') + '>›</button></div>';
-    h += '<div class="calkey"><span><i style="background:var(--teal)"></i>余白づくりを進めた日</span><span><i style="background:#f0a35e"></i>余白を味わえた日</span></div><div class="cal">';
-    ["日", "月", "火", "水", "木", "金", "土"].forEach(function (w) { h += '<div class="wk">' + w + '</div>'; });
-    for (var k = 0; k < m0.getDay(); k++) h += '<div class="blank"></div>';
-    for (var dd = 1; dd <= last; dd++) {
-      var key = pre + ("0" + dd).slice(-2);
-      if (S.days[key]) mOn++; if (svd[key]) mSv++;
-      h += '<div class="' + ((S.days[key] ? "on " : "") + (svd[key] ? "sv " : "") + (key === tdy ? "td" : "")).trim() + '">' + dd + '</div>';
-    }
-    h += '</div><p class="note">' + (mo + 1) + '月：余白づくりを進めた日 ' + mOn + '日／余白を味わえた日 ' + mSv + '日<br>これまでの合計：余白づくりを進めた日 ' + days + '日／余白を味わえた日 ' + Object.keys(svd).length + '日<br>空いている日があっても大丈夫。休むことも、余白づくりの一部です。</p>';
-  }
   return h + '</div>';
 }
 
@@ -363,7 +369,7 @@ V.home = function () {
   return h;
 };
 
-V.today = function () { return todayCard(true) + backBtn(); };
+V.today = function () { return calCard() + '<button class="btn line" data-a="home">今日の小さな引き算へ（ホーム）</button><button class="btn rest" data-a="go" data-v="savor">何もしたくない日は、余白を味わう</button>' + backBtn(); };
 
 function backBtn() { return '<button class="btn ghost" data-a="home">← ホームに戻る</button>'; }
 function nextBtn(v, label) { return '<p class="note center" style="margin:14px 0 0">このナビで入力を進めたことも、立派な余白づくりです。<br>' + (view() === "savor" ? "味わえた日" : "進めた日") + 'には、カレンダーに印が付きます。<br>ときどき、これまでの歩みを眺めてみてくださいね。</p><button class="btn line" data-a="go" data-v="today">できた日のカレンダーを見る</button><button class="btn line" data-a="home">今日はここまで（ホームへ）</button><p class="note center" style="margin:4px 0 0">次に開くと、続きから始まります。</p><button class="btn" data-a="go" data-v="' + v + '">' + (label || "次へ") + '</button>'; }
