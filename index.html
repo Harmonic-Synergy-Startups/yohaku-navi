@@ -769,7 +769,7 @@ V.savor = function () {
   sv.methods.forEach(function (m, i) { h += '<li class="' + (sv.sel === i ? "sel" : "") + '"><span class="x" data-a="savSel" data-i="' + i + '">' + (sv.sel === i ? "● " : "○ ") + esc(m) + '</span><button class="mini" data-a="savDel" data-i="' + i + '">−</button></li>'; });
   h += '</ul><div class="addrow"><input type="text" id="savNew" placeholder="例：好きな音楽を1曲だけ聴く"><button class="mini plus" data-a="savAdd">＋</button></div>';
   h += '<div class="breath" id="breath">吸って…吐いて…</div><div class="timer" id="timerTxt">' + fmt(timer.left) + '</div><div class="chips" style="justify-content:center">' +
-    [5, 10, 15].map(function (n) { return '<button class="chip teal" data-a="timer" data-v="' + n + '">' + n + '分</button>'; }).join("") + '<button class="chip" data-a="timerStop">止める</button></div>';
+    [1, 3, 5, 10, 15].map(function (n) { return '<button class="chip teal" data-a="timer" data-v="' + n + '">' + n + '分</button>'; }).join("") + '<button class="chip" data-a="timerStop">止める</button></div>';
   h += '<label class="l">どんな心地よさでしたか？（任意）</label><input type="text" id="savMemo" placeholder="例：湯気を眺めていたら、肩の力が抜けた"><button class="btn teal" data-gc-done data-a="savDone">味わえた！</button>';
   if (sv.log.length) {
     h += '<h3>余白の記録</h3><ul class="list">';
