@@ -41,7 +41,7 @@ h2{font-size:19px;line-height:1.5;margin:0 0 10px}
 h3{font-size:16px;margin:18px 0 8px;color:var(--red-dark)}
 p{margin:0 0 .9em}
 .note{font-size:13px;color:var(--sub)}
-.eyecatch{display:block;width:62%;max-width:280px;height:auto;margin:4px auto 14px}
+.eyecatch{display:block;width:100%;height:auto;border-radius:14px;margin:6px 0 16px}
 .center{text-align:center}
 .btn{display:block;width:100%;border:0;border-radius:999px;cursor:pointer;font:inherit;font-weight:700;font-size:16px;padding:13px 18px;background:var(--red);color:#fff;margin:10px 0 0;text-align:center;text-decoration:none}
 .btn:active{transform:scale(.98)}
@@ -347,7 +347,7 @@ var V = {};
 
 V.home = function () {
   if (!S.started) {
-    return '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch_nobg.png" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ">' +
+    return '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch.jpg" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ">' +
       '<p>副業を「足す」前に、まず毎日の消耗を「引き算」して、余白をつくりませんか。</p>' +
       '<div class="box"><b>このナビでできること</b><br>・自分のトリセツをつくる<br>・持ち物・支出・時間の「3つの引き算」<br>・生まれた余白を、じっくり味わう</div>' +
       '<p>全部やらなくて大丈夫です。1日1ステップ、1つできたら十分。どの画面でも「今日はここまで」で休めて、次は続きから始まります。</p>' +
@@ -355,7 +355,7 @@ V.home = function () {
       '<button class="btn" id="startBtn" data-a="start">はじめる</button></div>';
   }
   var nx = nextStep();
-  var h = '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch_nobg.png" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ"><ul class="map">';
+  var h = '<div class="card"><h1><small class="pos">3年資産化ロードマップ STEP 1「自分の活かし方を知る」</small><small>3つの引き算</small>繊細さんの「余白づくり」ナビ</h1><img class="eyecatch" src="images/eyecatch.jpg" alt="3つの引き算（モノ・お金・時間）をジャグリングするヒロ"><ul class="map">';
   STEPS.forEach(function (s) {
     var ok = s.done();
     h += '<li data-a="go" data-v="' + s.id + '"><span class="dot ' + (ok ? "ok" : "") + '">' + (ok ? "✓" : s.n) + '</span><span class="t"><b>' + s.name + (nx && nx.id === s.id ? '<span class="here">いまここ</span>' : "") + '</b><span>' + s.d + '</span></span></li>';
