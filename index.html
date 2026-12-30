@@ -651,7 +651,7 @@ function qPie(title, m) {
 function tshiftView() {
   var list = tcutList().filter(function (x) { return !isNagara(x); }), cut = tcutTotal(), ng = nagaraTotal(), nl = tcutList().filter(isNagara);
   if (!cut && !ng) return '<p class="note">ステップ3で見直す活動を選ぶと、ここに、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>';
-  var ngBox = ng ? '<div class="box">🎧 <b>ながら時間</b>：' + nl.map(function (x) { var u = tcutUse(x); return esc(x.name) + "中に" + (u ? esc(u) : "第2領域の活動") + "（週" + hm(tcutMin(x)) + "）"; }).join("、") + '<br>時間は減らさずに重ねるので、上の表やグラフには含めず、第2領域の時間に <b>週' + hm(ng) + '</b> を足して数えます。</div>' : "";
+  var ngBox = ng ? '<div class="box">🎧 <b>ながら時間</b>：' + nl.map(function (x) { var u = tcutUse(x); return esc(x.name) + "中に" + (u ? esc(u) : "第2領域の活動") + "（週" + hm(tcutMin(x)) + "）"; }).join("、") + '<br>時間は減らさずに重ねるので、' + (cut ? '上の' : '') + '表やグラフには含めず、第2領域の時間に <b>週' + hm(ng) + '</b> を足して数えます。</div>' : "";
   var yr = '<div class="box teal">1年で約 <span class="big teal">' + Math.round((cut + ng) * 52 / 60) + '</span> 時間が、第2領域に生まれます' + (cut && ng ? '（減らした時間 週' + hm(cut) + '＋ながら時間 週' + hm(ng) + '）' : '') + '。<br>慣れてきたら、ステップ3で、見直す活動をもう1つ増やしてみましょう。</div>';
   if (!cut) return '<p class="note">ステップ3で「減らす」見直しを選ぶと、見直し前と見直し後の1週間の時間と割合が、表とグラフで出ます。</p>' + ngBox + yr;
   var b = weekByQ(), a = { 0: b[0], 1: b[1], 2: b[2] + cut, 3: b[3], 4: b[4] };
